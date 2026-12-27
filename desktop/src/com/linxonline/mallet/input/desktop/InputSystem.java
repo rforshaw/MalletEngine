@@ -72,12 +72,18 @@ public final class InputSystem implements IInputSystem, KeyListener, MouseListen
 	private void passInputEventToHandler( final int _index, final IInputHandler _handler )
 	{
 		final InputEvent input = inputs[_index] ;
+		if( input.isConsumed() )
+		{
+			// Something no longer wants this input
+			// to be processed by anything else.
+			return ;
+		}
 
 		switch( _handler.passInputEvent( input ) )
 		{
 			case CONSUME   :
 			{
-				inputs[_index] = null ;
+				input.consume() ;
 				break ;
 			}
 			case PROPAGATE : break ;

@@ -76,10 +76,10 @@ public final class AudioSystem
 				}
 				case STOPPED   :
 				{
-					callback.finished() ;
 					// Once the source state is flagged as STOPPED
 					// remove it from the active list.
 					invokeLater( () -> active.remove( source ) ) ;
+					callback.finished() ;
 					break ;
 				}
 				case PLAYING   :

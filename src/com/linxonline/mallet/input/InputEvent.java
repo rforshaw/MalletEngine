@@ -2,49 +2,42 @@ package com.linxonline.mallet.input ;
 
 public final class InputEvent
 {
-	public InputID id ;
-	public InputType inputType ;
-	public KeyCode keycode ;
+	private final static int BLANK = 0 ;
+	private final static int ACTION_KEY = 1 << 0 ;
+	private final static int CONSUMED = 1 << 1 ;
 
+	private int flags = BLANK ;
+
+	public InputID id = InputID.NONE ;
+	public InputType inputType = InputType.NONE ;
+
+	public KeyCode keycode = KeyCode.NONE ;
 	public int mouseX = 0 ;
 	public int mouseY = 0 ;
-	public boolean isActionKey = false ;
+
 	public long when = 0L ;
 
-	public InputEvent()
-	{
-		this( InputType.NONE, KeyCode.NONE, InputID.NONE ) ;
-	}
+	public InputEvent() {}
 
-	public InputEvent( final InputType _type, final int _x, final int _y, final long _when )
-	{
-		setID( InputID.NONE ) ;
-		setInput( _type, _x, _y, _when ) ;
-	}
-
-	public InputEvent( final InputType _type, final KeyCode _keycode, final InputID _id )
-	{
-		id = _id ;
-		inputType = _type ;
-		keycode = _keycode ;
-	}
-
-	public InputEvent( final InputEvent _toCopy )
+	public InputEvent( final InputEvent _from )
 	{
 		super() ;
-		clone( _toCopy ) ;
+
+		flags = _from.flags ;
+
+		id = _from.id ;
+		inputType = _from.inputType ;
+
+		keycode = _from.keycode ;
+		mouseX = _from.mouseX ;
+		mouseY = _from.mouseY ;
+
+		when = _from.when ;
 	}
 
 	public void setID( final InputID _id )
 	{
 		id = _id ;
-	}
-
-	public void setInput( final InputType _type, final KeyCode _keycode, final long _when )
-	{
-		inputType = _type ;
-		keycode = _keycode ;
-		when = _when ;
 	}
 
 	public void setInput( final InputType _type, final int _x, final int _y )
@@ -58,39 +51,62 @@ public final class InputEvent
 		mouseX = _x ;
 		mouseY = _y ;
 		when = _when ;
+		flags = BLANK ;
 	}
 
-	public final InputID getID()
+	public void setInput( final InputType _type, final KeyCode _keycode, final long _when )
+	{
+		inputType = _type ;
+		keycode = _keycode ;
+		when = _when ;
+		flags = BLANK ;
+	}
+
+	public InputID getID()
 	{
 		return id ;
 	}
 
-	public final InputType getInputType()
+	public InputType getInputType()
 	{
 		return inputType ;
 	}
 
-	public final KeyCode getKeyCode()
+	public KeyCode getKeyCode()
 	{
 		return keycode ;
 	}
 
-	public final char getKeyCharacter()
+	public char getKeyCharacter()
 	{
 		return keycode.character ;
 	}
-	
-	public final boolean isActionKey()
+
+	public void consume()
 	{
-		return isActionKey ;
+		flags = flags | CONSUMED ;
 	}
-	
-	public final int getMouseX()
+
+	/**
+		If true the input event should no longer
+		be processed.
+	*/
+	public boolean isConsumed()
+	{
+		return ( flags & CONSUMED ) == CONSUMED ;
+	}
+
+	public boolean isActionKey()
+	{
+		return ( flags & ACTION_KEY ) == ACTION_KEY ;
+	}
+
+	public int getMouseX()
 	{
 		return mouseX ;
 	}
 
-	public final int getMouseY()
+	public int getMouseY()
 	{
 		return mouseY ;
 	}
@@ -98,16 +114,6 @@ public final class InputEvent
 	public long getWhen()
 	{
 		return when ;
-	}
-
-	public final void clone( final InputEvent _input )
-	{
-		inputType = _input.inputType ;
-		mouseX = _input.mouseX ;
-		mouseY = _input.mouseY ;
-		keycode = _input.keycode ;
-		isActionKey = _input.isActionKey ;
-		when = _input.when ;
 	}
 
 	public String toString()

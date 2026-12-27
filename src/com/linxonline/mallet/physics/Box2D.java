@@ -55,13 +55,13 @@ public final class Box2D extends Hull
 	public void setFromAABB( final float _minX, final float _minY, final float _maxX, final float _maxY )
 	{
 		obb.setFromAABB( _minX, _minY, _maxX, _maxY ) ;
+		changed() ;
 	}
 
-	@Override
 	public void setRotation( final float _theta )
 	{
-		super.setRotation( _theta ) ;
 		obb.setRotation( _theta, offsetX, offsetY ) ;
+		changed() ;
 	}
 
 	@Override

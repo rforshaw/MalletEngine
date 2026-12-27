@@ -52,8 +52,6 @@ public abstract class Hull
 	protected float offsetX ;
 	protected float offsetY ;
 
-	protected float rotation ;
-
 	protected Hull( final float _x, final float _y,
 					final float _offsetX, final float _offsetY,
 					final float _theta,
@@ -107,12 +105,6 @@ public abstract class Hull
 		changed() ;
 	}
 
-	public void setRotation( final float _theta )
-	{
-		rotation = _theta ;
-		changed() ;
-	}
-
 	public Vector2 getPosition( final Vector2 _fill )
 	{
 		_fill.x = positionX ;
@@ -141,11 +133,6 @@ public abstract class Hull
 		_fill.y = offsetY ;
 		_fill.z = 0.0f ;
 		return _fill ;
-	}
-
-	public float getRotation()
-	{
-		return rotation ;
 	}
 
 	public abstract int getPointsLength() ;

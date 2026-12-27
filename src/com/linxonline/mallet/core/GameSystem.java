@@ -24,12 +24,6 @@ public final class GameSystem implements IGameSystem
 	}
 
 	@Override
-	public void addUpdate( final IUpdate _update )
-	{
-		updates.add( _update ) ;
-	}
-
-	@Override
 	public void run()
 	{
 		if( defaultState == null )
@@ -66,10 +60,23 @@ public final class GameSystem implements IGameSystem
 	}
 
 	@Override
+	public void addUpdate( final IUpdate _update )
+	{
+		updates.add( _update ) ;
+	}
+
+	@Override
 	public <T extends GameState> T addGameState( final T _state )
 	{
 		states.add( _state ) ;
 		return _state ;
+	}
+
+	@Override
+	public List<GameState> getGameStates( final List<GameState> _toFill )
+	{
+		_toFill.addAll( states ) ;
+		return _toFill ;
 	}
 
 	/**

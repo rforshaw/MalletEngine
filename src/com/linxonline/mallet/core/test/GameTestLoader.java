@@ -14,6 +14,7 @@ import com.linxonline.mallet.renderer.* ;
 import com.linxonline.mallet.core.* ;
 import com.linxonline.mallet.animation.* ;
 import com.linxonline.mallet.ecs.* ;
+import com.linxonline.mallet.ui.gui.* ;
 
 import com.linxonline.mallet.entity.* ;
 import com.linxonline.mallet.entity.components.* ;
@@ -89,6 +90,9 @@ public final class GameTestLoader implements IGameLoader
 
 			private final ECSUpdate<ECSUpdate.Component, Object> ecsGeneral = new ECSUpdate<ECSUpdate.Component, Object>() ;
 
+			private boolean requestSwitch = false ;
+			private String switchName = null ;
+
 			@Override
 			protected void createUpdaters( final List<IUpdate> _main, final List<IUpdate> _draw )
 			{
@@ -97,26 +101,47 @@ public final class GameTestLoader implements IGameLoader
 				_main.add( ecsExample ) ;
 				_main.add( ecsGeneral ) ;
 				_main.add( ecsCollision ) ;
+				_main.add( ( final double _dt ) ->
+				{
+					if( requestSwitch )
+					{
+						if( ecsCollision.isEmpty() )
+						{
+							setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
+							requestSwitch = false ;
+						}
+					}
+				} ) ;
 			}
 
 			@Override
 			public void initGame()			// Called when state is started
 			{
-				renderTextureArrayExample() ;
-				renderTextureExample() ;
-				renderAnimationExample() ;
-				renderTextExample() ;
+				//renderTextureArrayExample() ;
+				//renderTextureExample() ;
+				//renderTextExample() ;
 
-				createECSEntities( 10, 10 ) ;
+				final ECSEntity animEntity = renderAnimationExample() ;
+				final ECSEntity collEntity = createECSEntities( 10, 10 ) ;
+				final ECSEntity mouseEntity = createMouseAnimExample() ;
+				final ECSEntity cubeEntity = createSpinningCubeExample() ;
 
-				createMouseAnimExample() ;
-				createSpinningCubeExample() ;
+				addEntity( createDebugPanel( _system, ( final String _name ) ->
+				{
+					switchName = _name ;
+					requestSwitch = true ;
+
+					animEntity.destroy() ;
+					collEntity.destroy() ;
+					mouseEntity.destroy() ;
+					cubeEntity.destroy() ;
+				} ) ) ;
 
 				final EventQueue<Boolean> showFPS = Event.get( "SHOW_GAME_STATE_FPS" ) ;
 				showFPS.add( true ) ;
 			}
 
-			public void createECSEntities( final int _row, final int _column )
+			public ECSEntity createECSEntities( final int _row, final int _column )
 			{
 				final ECSEntity.ICreate<Object> create = ( final ECSEntity _parent, final Object _data ) ->
 				{
@@ -176,6 +201,7 @@ public final class GameTestLoader implements IGameLoader
 				} ;
 
 				final ECSEntity entity = new ECSEntity( create, destroy ) ;
+				return entity ;
 			}
 
 			/**
@@ -342,7 +368,7 @@ public final class GameTestLoader implements IGameLoader
 			/**
 				Add an animation directly to the animation system
 			**/
-			public void renderAnimationExample()
+			public ECSEntity renderAnimationExample()
 			{
 				final World world = WorldAssist.getDefault() ;
 				final Program program = ProgramAssist.add( new Program( "SIMPLE_TEXTURE" ) ) ;
@@ -369,6 +395,7 @@ public final class GameTestLoader implements IGameLoader
 				} ;
 
 				final ECSEntity entity = new ECSEntity( create, destroy ) ;
+				return entity ;
 			}
 
 			/**
@@ -396,7 +423,7 @@ public final class GameTestLoader implements IGameLoader
 			/**
 				Create an Entity that follows the mouse
 			**/
-			public void createMouseAnimExample()
+			public ECSEntity createMouseAnimExample()
 			{
 				final Camera camera = CameraAssist.getDefault() ;
 				camera.setPosition( 0, 0, -250 ) ;
@@ -456,9 +483,10 @@ public final class GameTestLoader implements IGameLoader
 				} ;
 
 				final ECSEntity entity = new ECSEntity( create, destroy ) ;
+				return entity ;
 			}
 
-			public void createSpinningCubeExample()
+			public ECSEntity createSpinningCubeExample()
 			{
 				final World world = WorldAssist.getDefault() ;
 				final GLTF gltf = GLTF.load( "base/models/cube.glb" ) ;
@@ -511,6 +539,7 @@ public final class GameTestLoader implements IGameLoader
 								public void shutdown()
 								{
 									geometry.removeDraw( draw ) ;
+									updater.forceUpdate() ;
 								}
 							} ;
 						} )
@@ -523,6 +552,7 @@ public final class GameTestLoader implements IGameLoader
 				} ;
 
 				final ECSEntity entity = new ECSEntity( create, destroy ) ;
+				return entity ;
 			}
 		} ) ;
 
@@ -530,12 +560,28 @@ public final class GameTestLoader implements IGameLoader
 		{
 			private IScriptEngine jsEngine ;
 
+			private boolean scriptCompleted = false ;
+			private boolean requestSwitch = false ;
+			private String switchName = null ;
+
 			@Override
 			protected void createUpdaters( final List<IUpdate> _main, final List<IUpdate> _draw )
 			{
 				jsEngine = new JSScriptEngine() ;
 
 				_main.add( ( final double _dt ) -> { jsEngine.update( _dt ) ; } ) ;
+				_main.add( ( final double _dt ) ->
+				{
+					if( requestSwitch )
+					{
+						if( scriptCompleted )
+						{
+							setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
+							requestSwitch = false ;
+							scriptCompleted = false ;
+						}
+					}
+				} ) ;
 
 				final ISystem.ShutdownDelegate shutdown = system.getShutdownDelegate() ;
 				shutdown.addShutdownCallback( () ->
@@ -563,15 +609,41 @@ public final class GameTestLoader implements IGameLoader
 					public void removed()
 					{
 						System.out.println( "Script removed." ) ;
+						scriptCompleted = true ;
 					}
 				} ) ;
 
 				jsEngine.add( script ) ;
+
+				addEntity( createDebugPanel( _system, ( final String _name ) ->
+				{
+					switchName = _name ;
+					requestSwitch = true ;
+				} ) ) ;
 			}
 		} ) ;
 
 		_system.addGameState( new GameState( "UI_TEST", _main )
 		{
+			private boolean requestSwitch = false ;
+			private String switchName = null ;
+
+			@Override
+			protected void createUpdaters( final List<IUpdate> _main, final List<IUpdate> _draw )
+			{
+				_main.add( ( final double _dt ) ->
+				{
+					if( requestSwitch )
+					{
+						if( entitySystem.getEntities( new ArrayList<Entity>() ).isEmpty() )
+						{
+							setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
+							requestSwitch = false ;
+						}
+					}
+				} ) ;
+			}
+
 			@Override
 			public void initGame()			// Called when state is started
 			{
@@ -604,6 +676,15 @@ public final class GameTestLoader implements IGameLoader
 
 				addEntity( entity ) ;
 
+				addEntity( createDebugPanel( _system, ( final String _name ) ->
+				{
+					System.out.println( "Switch state: " + _name ) ;
+					switchName = _name ;
+					requestSwitch = true ;
+
+					entity.destroy() ;
+				} ) ) ;
+
 				final EventQueue<Boolean> showFPS = Event.get( "SHOW_GAME_STATE_FPS" ) ;
 				showFPS.add( true ) ;
 			}
@@ -611,26 +692,86 @@ public final class GameTestLoader implements IGameLoader
 
 		_system.addGameState( new GameState( "DISPLAY_ENVIRONMENT_TEST", _main )
 		{
+			private boolean requestSwitch = false ;
+			private String switchName = null ;
+
+			@Override
+			protected void createUpdaters( final List<IUpdate> _main, final List<IUpdate> _draw )
+			{
+				_main.add( ( final double _dt ) ->
+				{
+					if( requestSwitch )
+					{
+						setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
+						requestSwitch = false ;
+					}
+				} ) ;
+			}
+		
 			@Override
 			public void initGame()			// Called when state is started
 			{
 				final DisplayEnvironment env = new DisplayEnvironment() ;
 				System.out.println( env.toString() ) ;
+
+				addEntity( createDebugPanel( _system, ( final String _name ) ->
+				{
+					switchName = _name ;
+					requestSwitch = true ;
+				} ) ) ;
 			}
 		} ) ;
 
 		_system.addGameState( new GameState( "CLIPBOARD_TEST", _main )
 		{
+			private boolean requestSwitch = false ;
+			private String switchName = null ;
+
+			@Override
+			protected void createUpdaters( final List<IUpdate> _main, final List<IUpdate> _draw )
+			{
+				_main.add( ( final double _dt ) ->
+				{
+					if( requestSwitch )
+					{
+						setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
+						requestSwitch = false ;
+					}
+				} ) ;
+			}
+
 			@Override
 			public void initGame()			// Called when state is started
 			{
 				GlobalClipboard.store( "Hello World!" ) ;
 				System.out.println( "We retrieved from clipboard: " + GlobalClipboard.get() ) ;
+
+				addEntity( createDebugPanel( _system, ( final String _name ) ->
+				{
+					switchName = _name ;
+					requestSwitch = true ;
+				} ) ) ;
 			}
 		} ) ;
 
 		_system.addGameState( new GameState( "PROGRAM_TEST", _main )
 		{
+			private boolean requestSwitch = false ;
+			private String switchName = null ;
+
+			@Override
+			protected void createUpdaters( final List<IUpdate> _main, final List<IUpdate> _draw )
+			{
+				_main.add( ( final double _dt ) ->
+				{
+					if( requestSwitch )
+					{
+						setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
+						requestSwitch = false ;
+					}
+				} ) ;
+			}
+
 			@Override
 			public void initGame()			// Called when state is started
 			{
@@ -657,11 +798,33 @@ public final class GameTestLoader implements IGameLoader
 					System.out.println( _absoluteName + " : " + _uniform.toString() ) ;
 					return true ;
 				} ) ;
+
+				addEntity( createDebugPanel( _system, ( final String _name ) ->
+				{
+					switchName = _name ;
+					requestSwitch = true ;
+				} ) ) ;
 			}
 		} ) ;
 
 		_system.addGameState( new GameState( "GEOMETRY_TEST", _main )
 		{
+			private boolean requestSwitch = false ;
+			private String switchName = null ;
+
+			@Override
+			protected void createUpdaters( final List<IUpdate> _main, final List<IUpdate> _draw )
+			{
+				_main.add( ( final double _dt ) ->
+				{
+					if( requestSwitch )
+					{
+						setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
+						requestSwitch = false ;
+					}
+				} ) ;
+			}
+
 			@Override
 			public void initGame()			// Called when state is started
 			{
@@ -749,11 +912,35 @@ public final class GameTestLoader implements IGameLoader
 				{
 					System.out.println( "\tLine Segment does not intersect." ) ;
 				}
+
+				addEntity( createDebugPanel( _system, ( final String _name ) ->
+				{
+					switchName = _name ;
+					requestSwitch = true ;
+				} ) ) ;
 			}
 		} ) ;
 
 		_system.addGameState( new GameState( "AUDIO_TEST", _main )
 		{
+			private AudioDelegate delegate ;
+
+			private boolean requestSwitch = false ;
+			private String switchName = null ;
+
+			@Override
+			protected void createUpdaters( final List<IUpdate> _main, final List<IUpdate> _draw )
+			{
+				_main.add( ( final double _dt ) ->
+				{
+					if( requestSwitch )
+					{
+						setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
+						requestSwitch = false ;
+					}
+				} ) ;
+			}
+
 			@Override
 			public void initGame()			// Called when state is started
 			{
@@ -791,13 +978,39 @@ public final class GameTestLoader implements IGameLoader
 							_delegate.play( emitter ) ;
 						}
 					} ) ;
-					_delegate.play( _delegate.add( emitter ) ) ;
+
+					delegate = _delegate ;
+					delegate.play( delegate.add( emitter ) ) ;
 				} ) ;
+
+				addEntity( createDebugPanel( _system, ( final String _name ) ->
+				{
+					switchName = _name ;
+					requestSwitch = true ;
+
+					delegate.shutdown() ;
+				} ) ) ;
 			}
 		} ) ;
 
 		_system.addGameState( new GameState( "OGG_TEST", _main )
 		{
+			private boolean requestSwitch = false ;
+			private String switchName = null ;
+
+			@Override
+			protected void createUpdaters( final List<IUpdate> _main, final List<IUpdate> _draw )
+			{
+				_main.add( ( final double _dt ) ->
+				{
+					if( requestSwitch )
+					{
+						setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
+						requestSwitch = false ;
+					}
+				} ) ;
+			}
+
 			@Override
 			public void initGame()			// Called when state is started
 			{
@@ -813,11 +1026,33 @@ public final class GameTestLoader implements IGameLoader
 				{
 					ex.printStackTrace() ;
 				}
+
+				addEntity( createDebugPanel( _system, ( final String _name ) ->
+				{
+					switchName = _name ;
+					requestSwitch = true ;
+				} ) ) ;
 			}
 		} ) ;
 
 		_system.addGameState( new GameState( "UDP_TEST", _main )
 		{
+			private boolean requestSwitch = false ;
+			private String switchName = null ;
+
+			@Override
+			protected void createUpdaters( final List<IUpdate> _main, final List<IUpdate> _draw )
+			{
+				_main.add( ( final double _dt ) ->
+				{
+					if( requestSwitch )
+					{
+						setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
+						requestSwitch = false ;
+					}
+				} ) ;
+			}
+
 			@Override
 			public void initGame()			// Called when state is started
 			{
@@ -870,6 +1105,12 @@ public final class GameTestLoader implements IGameLoader
 				{
 					Logger.println( "Failed to close UDP connection/s.", Logger.Verbosity.MAJOR ) ;
 				}
+
+				addEntity( createDebugPanel( _system, ( final String _name ) ->
+				{
+					switchName = _name ;
+					requestSwitch = true ;
+				} ) ) ;
 			}
 		} ) ;
 
@@ -882,6 +1123,56 @@ public final class GameTestLoader implements IGameLoader
 		return new GameSettings( "Mallet Engine - Test" ) ;
 	}
 
+	private static Entity createDebugPanel( final IGameSystem _system, final SwitchState _switch )
+	{
+		final Entity entity = new Entity( 1, Entity.AllowEvents.NO ) ;
+
+		final UIComponent ui = new UIComponent( entity ) ;
+		final UILayout window = UIFactory.constructWindowLayout( ILayout.Type.HORIZONTAL ) ;
+
+		final UIList list = new UIList( ILayout.Type.VERTICAL ) ;
+		for( final GameState state : _system.getGameStates( new ArrayList<GameState>() ) )
+		{
+			final UIButton item = list.addElement( createButton( state.name ) ) ;
+			UIButton.connect( item, item.released(), ( UIButton _button ) ->
+			{
+				entity.destroy() ;
+				_switch.to( state.name ) ;
+			} ) ;
+		}
+
+		window.addElement( new UIElement() ) ;
+		window.addElement( new UIElement() ) ;
+		window.addElement( new UIElement() ) ;
+		window.addElement( list ) ;
+
+		ui.addElement( window ) ;
+
+		return entity ;
+	}
+
+	private static UIButton createButton( final String _name )
+	{
+		final UIButton button = new UIButton() ;
+
+		final GUIDrawEdge.Meta edge = new GUIDrawEdge.Meta() ;
+		edge.setSheet( "base/textures/edge_button.png" ) ;
+
+		new GUIDrawEdge( edge, button ) ;
+
+		final GUIText.Meta text = new GUIText.Meta() ;
+		text.setText( _name ) ;
+
+		new GUIText( text, button ) ;
+		return button ;
+	}
+
+	@FunctionalInterface
+	public interface SwitchState
+	{
+		public void to( final String _name ) ;
+	}
+	
 	// Required for the scripting-system to pick it up.
 	@JavaInterface
 	public interface ICount

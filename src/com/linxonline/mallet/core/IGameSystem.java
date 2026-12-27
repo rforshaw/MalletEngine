@@ -1,5 +1,7 @@
 package com.linxonline.mallet.core ;
 
+import java.util.List ;
+
 public interface IGameSystem
 {
 	public void run() ;
@@ -7,6 +9,8 @@ public interface IGameSystem
 	public void addUpdate( final IUpdate _update ) ;
 
 	public <T extends GameState> T addGameState( final T _state ) ;
+
+	public List<GameState> getGameStates( final List<GameState> _toFill ) ;
 
 	public void setDefaultGameState( final String _name ) ;
 

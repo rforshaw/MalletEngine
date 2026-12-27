@@ -746,6 +746,8 @@ public final class Vorbis
 			final int range = RANGES[multiplier - 1] ;
 			final int bitsToRead = iLog( range - 1 ) ;
 
+			System.out.println( "Bits to read: " + bitsToRead ) ;
+			
 			_floor.y = new int[xList.length] ;
 			_floor.y[0] = ( ConvertBytes.toBits( _stream, 0, _pos, bitsToRead )[0] & 0xFF ) ;
 			_floor.y[1] = ( ConvertBytes.toBits( _stream, 0, _pos += bitsToRead, bitsToRead )[0] & 0xFF ) ;
@@ -1001,13 +1003,13 @@ public final class Vorbis
 
 		public abstract int type() ;
 
-		public int decodePacket( int _pos, final byte[] _stream, final int _blocksize, final int _ch, final boolean[] _doNotDecode, final float[][] _values ) throws Exception
+		public int decodePacket( int _pos, final byte[] _stream, final int _blocksize, final boolean[] _doNotDecode, float[][] _valuesPerChannel ) throws Exception
 		{
 			final int type = type() ;
 			int actualSize = _blocksize / 2 ;
 			if( type == 2 )
 			{
-				actualSize = actualSize * _ch ;
+				actualSize = actualSize * audioChannels ;
 			}
 
 			final int limitBegin = ( begin < actualSize ) ? ( int )begin : actualSize ;
@@ -1019,15 +1021,8 @@ public final class Vorbis
 			final int partitionsToRead = toRead / ( int )partitionSize ;
 
 			System.out.println( "Partitions: " + partitionsToRead + " Size: " + partitionSize + " Total Size: " + toRead ) ;
-			
-			final int[][] dClassifications = new int[_ch][codeword * partitionsToRead] ;
-			for( int i = 0; i < _values.length; ++i )
-			{
-				// FIXME: This should be partitionSize or blockSize?
-				// Residue 1 and 2 says it should be partition size when
-				// interleaving as n == partitionSize.
-				_values[i] = new float[( int )partitionSize] ;
-			}
+
+			final int[][] dClassifications = new int[audioChannels][codeword * partitionsToRead] ;
 
 			if( toRead <= 0 )
 			{
@@ -1041,7 +1036,7 @@ public final class Vorbis
 				{
 					if( pass == 0 )
 					{
-						for( int j = 0; j < _ch; ++j )
+						for( int j = 0; j < audioChannels; ++j )
 						{
 							if( _doNotDecode[j] )
 							{
@@ -1074,9 +1069,9 @@ public final class Vorbis
 							break ;
 						}
 
-						final int offset = ( int )begin + ( partitionCount * ( int )partitionSize ) ;
+						final int offset = ( int )begin + partitionCount * ( int )partitionSize ;
 
-						for( int j = 0; j < _ch; ++j )
+						for( int j = 0; j < audioChannels; ++j )
 						{
 							if( _doNotDecode[j] )
 							{
@@ -1085,10 +1080,14 @@ public final class Vorbis
 
 							final int vqClass = dClassifications[j][partitionCount] ;
 							final int vqBook = books[vqClass][pass] ;
-							if( vqBook == -1 )
+							if( vqBook == UNUSED )
 							{
+								//System.out.println( "vqBook unused." ) ;
 								continue ;
 							}
+
+							//System.out.println( "Partition: " + partitionCount ) ;
+							//System.out.println( "Channel: " + j ) ;
 
 							final CodebookConfiguration cBook = codebooks.get( vqBook ) ;
 
@@ -1096,18 +1095,22 @@ public final class Vorbis
 							{
 								case 0 :
 								{
-									_pos = decodeResidue0( _pos, _stream, cBook, offset, _values[j] ) ;
+									//System.out.println( "Decode Residue 0" ) ;
+									_pos = decodeResidue0( _pos, _stream, cBook, offset, _valuesPerChannel[j] ) ;
 									break ;
 								}
 								case 1 :
 								{
-									_pos = decodeResidue1( _pos, _stream, cBook, offset, _values[j] ) ;
+									//System.out.println( "Decode Residue 1" ) ;
+									_pos = decodeResidue1( _pos, _stream, cBook, offset, _valuesPerChannel[j] ) ;
 									break ;
 								}
 								case 2 :
 								{
+									//System.out.println( "Decode Residue 2" ) ;
+
 									int skipCount = 0 ;
-									for( int k = 0; k < _ch; ++k )
+									for( int k = 0; k < audioChannels; ++k )
 									{
 										if( _doNotDecode[k] )
 										{
@@ -1115,9 +1118,18 @@ public final class Vorbis
 										}
 									}
 
-									if( skipCount != _ch )
+									if( skipCount != audioChannels )
 									{
-										_pos = decodeResidue2( _pos, _stream, cBook, _ch, ( int )partitionSize, offset, _values ) ;
+										final float[] output = new float[( int )partitionSize * audioChannels] ;
+										_pos = decodeResidue1( _pos, _stream, cBook, 0, output ) ;
+
+										for( int k = 0; k < ( int )partitionSize; ++k )
+										{
+											for( int l = 0; l < audioChannels; ++l )
+											{
+												_valuesPerChannel[l][offset + k] = output[k * audioChannels + l] ;
+											}
+										}
 									}
 									break ;
 								}
@@ -1129,13 +1141,11 @@ public final class Vorbis
 				}
 			}
 
-			System.out.println( "Actual Size: " + actualSize + " Limit Begin: " + limitBegin + " Limit End: " + limitEnd ) ;
 			return _pos ;
 		}
 
-		private int decodeResidue0( int _pos, final byte[] _stream, final CodebookConfiguration _book, final int _offset, final float[] _values )
+		private int decodeResidue0( int _pos, final byte[] _stream, final CodebookConfiguration _book, final int _outOffset, final float[] _values )
 		{
-			//System.out.println( "Values Length: " + _values.length ) ;
 			final float[] temp = new float[_book.dimensions] ;
 
 			final int step = ( int )partitionSize / _book.dimensions ;
@@ -1154,24 +1164,18 @@ public final class Vorbis
 
 				for( int j = 0; j < _book.dimensions; ++j )
 				{
-					_values[_offset + i + j * step] += temp[j] ;
-					//System.out.println( "Index: " + ( _offset + i + j * step ) + " RV: " + _values[_offset + i + j * step] ) ;
+					_values[_outOffset + i + j * step] += temp[j] ;
 				}
 			}
 
 			return _pos ;
 		}
 
-		private int decodeResidue1( int _pos, final byte[] _stream, final CodebookConfiguration _book, final int _offset, final float[] _values )
+		private int decodeResidue1( int _pos, final byte[] _stream, final CodebookConfiguration _book, final int _outOffset, final float[] _values )
 		{
-			_pos += _offset ;
-
-			//System.out.println( "Decode Residue 1" ) ;
 			final float[] temp = new float[_book.dimensions] ;
 
 			int i = 0 ;
-			System.out.println( "i: " + i + "Partition Size: " + partitionSize + " Book Dimensions: " + temp.length ) ;
-
 			while( i < partitionSize )
 			{
 				int codewordLength = 0 ;
@@ -1187,30 +1191,11 @@ public final class Vorbis
 
 				for( int j = 0; j < _book.dimensions; ++j )
 				{
-					System.out.println( "Index: " + ( _offset + i ) ) ;
-					_values[i] += temp[j] ;
-					//System.out.println( "Index: " + ( _offset + i ) + " RV: " + _values[_offset + i] ) ;
+					_values[_outOffset + i] += temp[j] ;
 					++i ;
 				}
 			}
 
-			return _pos ;
-		}
-
-		private int decodeResidue2( int _pos, final byte[] _stream, final CodebookConfiguration _book, final int _ch, final int _partitionSize, final int _offset, final float[][] _values )
-		{
-			System.out.println( "Decode Residue 2" ) ;
-			final float[] values = new float[_ch * ( int )_partitionSize] ;
-			_pos = decodeResidue1( _pos, _stream, _book, _offset, values ) ;
-
-			for( int i = 0; i < _partitionSize; ++i )
-			{
-				for( int j = 0; j < _ch; ++j )
-				{
-					_values[j][i] = values[i * _ch + j] ;
-				}
-			}
-			
 			return _pos ;
 		}
 
@@ -1535,7 +1520,7 @@ public final class Vorbis
 		private final DecodedFloor[] decodedFloors = new DecodedFloor[audioChannels] ;
 		private final boolean[] noResidue = new boolean[audioChannels] ;
 		private final boolean[] doNotDecode = new boolean[audioChannels] ;
-		private final float[][][] residueValues ;
+		private final float[][] residueValues = new float[audioChannels][] ;
 
 		public AudioPacket( int _pos, final byte[] _stream )
 		{
@@ -1549,7 +1534,6 @@ public final class Vorbis
 
 				mode = null ;
 				mapping = null ;
-				residueValues = null ;
 
 				n = -1 ;
 
@@ -1576,8 +1560,6 @@ public final class Vorbis
 
 			mode = modes.get( modeNumber ) ;
 			mapping = mappings.get( mode.mapping ) ;
-
-			residueValues = new float[mapping.subMaps][][] ;
 
 			n = ( mode.blockFlag == false ) ? blocksize0 : blocksize1 ;
 
@@ -1704,28 +1686,27 @@ public final class Vorbis
 
 		private int decodeResidue( int _pos, final byte[] _stream ) throws Exception
 		{
+			for( int i = 0; i < audioChannels; ++i )
+			{
+				residueValues[i] = new float[n] ;
+			}
+		
 			for( int i = 0; i < mapping.subMaps; ++i )
 			{
-				int ch = 0 ;
 				for( int j = 0; j < audioChannels; ++j )
 				{
 					if( mapping.muxs[j] == i )
 					{
-						doNotDecode[ch] = ( noResidue[j] ) ? true : false ;
-						++ch ;
+						doNotDecode[j] = ( noResidue[j] ) ? true : false ;
 					}
 				}
-
-				// We construct and 2D array of the channels we are going to decode.
-				// This array will be compact and does not retain the channels 'speaker' position.
-				residueValues[i] = new float[ch][] ;
 
 				final int residueNumber = mapping.subMapResidues[i] ;
 				final ResidueConfiguration residue = residues.get( residueNumber ) ;
 
-				_pos = residue.decodePacket( _pos, _stream, n, ch, doNotDecode, residueValues[i] ) ;
+				_pos = residue.decodePacket( _pos, _stream, n, doNotDecode, residueValues ) ;
 
-				ch = 0 ;
+				/*ch = 0 ;
 				final float[][] channels = new float[audioChannels][] ;
 				for( int j = 0; j < audioChannels; ++j )
 				{
@@ -1737,7 +1718,19 @@ public final class Vorbis
 					}
 				}
 
-				residueValues[i] = channels ;
+				residueValues[i] = channels ;*/
+			}
+
+			System.out.println( "Channels: " + residueValues.length ) ;
+			for( int i = 0; i < residueValues.length; ++i )
+			{
+				final float[] values = residueValues[i] ;
+				System.out.println( "\n\nChannel: " + i + " Count: " + values.length ) ;
+
+				/*for( int j = 0; j < values.length; ++j )
+				{
+					System.out.print( ( int )values[j] + ", " ) ;
+				}*/
 			}
 
 			return _pos ;

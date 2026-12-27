@@ -113,6 +113,11 @@ public class ECSCollision implements IECS<ECSCollision.Component>
 		contacts.clear() ;
 	}
 
+	public boolean isEmpty()
+	{
+		return components.isEmpty() ;
+	}
+
 	private void invokeLater( final Runnable _run )
 	{
 		if( _run != null )

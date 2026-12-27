@@ -20,7 +20,7 @@ public class InputState implements IInputHandler
 
 	public final void addInputHandler( final IInputHandler _handler )
 	{
-		if( exists( _handler ) == true )
+		if( exists( _handler ) )
 		{
 			System.out.println( "Input Handler already exists.." ) ;
 			return ;
