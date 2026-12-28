@@ -3,6 +3,7 @@ package com.linxonline.mallet.entity.components ;
 import java.util.List ;
 
 import com.linxonline.mallet.entity.Entity ;
+import com.linxonline.mallet.ecs.ECSUI ;
 import com.linxonline.mallet.util.MalletList ;
 
 import com.linxonline.mallet.renderer.* ;
@@ -18,8 +19,6 @@ public class UIComponent extends InputComponent
 	private final Camera camera ;
 
 	private Entity.ReadyCallback toDestroy = null ;
-
-	private boolean ctrl = false ;
 
 	public UIComponent( final Entity _parent )
 	{
@@ -184,60 +183,7 @@ public class UIComponent extends InputComponent
 			return InputEvent.Action.CONSUME ;
 		}
 
-		// We'll manage the global undo/redo in the UIComponent.
-		// This should probably be moved into a central UI system.
-		switch( _event.getInputType() )
-		{
-			default               : break ;
-			case KEYBOARD_PRESSED :
-			{
-				switch( _event.getKeyCode() )
-				{
-					default   :
-					{
-						if( ctrl == false )
-						{
-							break ;
-						}
-
-						switch( _event.getKeyCharacter() )
-						{
-							default  : break ;
-							case 'Y' :
-								UI.redo() ;
-								return InputEvent.Action.CONSUME ;
-							case 'Z' :
-								UI.undo() ;
-								return InputEvent.Action.CONSUME ;
-						}
-						break ;
-					}
-					case CTRL : ctrl = true ; break ;
-				}
-				break ;
-			}
-			case KEYBOARD_RELEASED :
-			{
-				switch( _event.getKeyCode() )
-				{
-					default   : break ;
-					case CTRL : ctrl = false ; break ;
-				}
-				break ;
-			}
-		}
-
-		final int size = elements.size() ;
-		for( int i = 0; i < size; i++ )
-		{
-			final UIElement element = elements.get( i ) ;
-			if( element.passInputEvent( _event ) == InputEvent.Action.CONSUME )
-			{
-				return InputEvent.Action.CONSUME ;
-			}
-		}
-
-		return InputEvent.Action.PROPAGATE ;
+		return ECSUI.processInput( _event, elements ) ;
 	}
 
 	public World getWorld()

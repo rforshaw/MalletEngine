@@ -1039,7 +1039,6 @@ public class HEShape implements IShape
 			c.subtract( b ) ;
 
 			Vector3.cross( c, a, p ) ;
-			//System.out.println( "T: " + p.toString() + " F: " + _normal.toString() ) ;
 
 			return ( signum( p.x ) == signum( _normal.x ) &&
 					 signum( p.y ) == signum( _normal.y ) &&

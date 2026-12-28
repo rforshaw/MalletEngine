@@ -3,6 +3,7 @@ package com.linxonline.mallet.ui ;
 import java.util.Set ;
 
 import com.linxonline.mallet.util.settings.* ;
+import com.linxonline.mallet.util.Logger ;
 import com.linxonline.mallet.ui.gui.* ;
 import com.linxonline.mallet.renderer.* ;
 import com.linxonline.mallet.input.* ;
@@ -845,12 +846,12 @@ public class UIAbstractView extends UIElement
 								}
 								catch( IllegalArgumentException ex )
 								{
-									System.out.println( "Value not compatible with enum." ) ;
+									Logger.println( "Value not compatible with enum.", Logger.Verbosity.MAJOR ) ;
 								}
 							}
 							else
 							{
-								System.out.println( "Unable to set.." ) ;
+								Logger.println( "Unable to set..", Logger.Verbosity.MAJOR ) ;
 							}
 							break ;
 						}

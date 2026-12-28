@@ -258,7 +258,6 @@ public final class Font implements IUniform
 
 		private void acquireNewGlyph( final int _code )
 		{
-			//System.out.println( "Acquiring Code: " + _code + " Char: " + ( char )_code + " For: " + parent.getID() ) ;
 			if( _code >= glyphs.length )
 			{
 				// We need to extend the glyph array
@@ -266,7 +265,6 @@ public final class Font implements IUniform
 				final Glyph[] temp = glyphs ;
 				glyphs = new Glyph[_code + 1] ;
 
-				//System.out.println( "Copying Temp Glyphs: " + temp.length + " to: " + glyphs.length ) ;
 				for( int i = 0; i < temp.length; i++ )
 				{
 					glyphs[i] = temp[i] ;

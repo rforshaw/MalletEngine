@@ -452,7 +452,6 @@ public final class JUI
 			// table if they have a name defined.
 			// Some elements are not important enough to 
 			// have a name defined.
-			//System.out.println( "Adding: " + name + " to lookup." ) ;
 			_map.lookup.put( name, _element ) ;
 		}
 	}

@@ -93,22 +93,16 @@ public class ECSCollision implements IECS<ECSCollision.Component>
 
 		cs.update( ( float )_dt, contacts ) ;
 
-		//final long start = System.nanoTime() ;
-
 		Parallel.forEach( contacts, 100, ( final int _index, final ContactData _data ) ->
 		{
 			final ContactPoint point = new ContactPoint() ;
 
 			final int size = _data.size() ;
-			//System.out.println( "Contacts: " + size ) ;
 			for( int i = 0; i < size; ++i )
 			{
 				collider.apply( _data.get( i, point ) ) ;
 			}
 		} ) ;
-
-		//final long end = System.nanoTime() ;
-		//System.out.println( "Separation: " + ( ( end - start ) / 1000000L ) ) ;
 
 		contacts.clear() ;
 	}

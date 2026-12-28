@@ -87,7 +87,6 @@ public class SGeom
 					final float y = ( float )jVertex.getDouble( "y" ) ;
 					final float z = ( float )jVertex.getDouble( "z" ) ;
 					vertex[swivelIndex] = new Vector3( x, y, z ) ;
-					//System.out.println( "Adding Point" + vertex[swivelIndex] ) ;
 					break ;
 				}
 				case FLOAT :
@@ -96,7 +95,6 @@ public class SGeom
 					final int g = jVertex.getInt( "g" ) ;
 					final int b = jVertex.getInt( "b" ) ;
 					vertex[swivelIndex] = new Colour( r, g, b ) ;
-					//System.out.println( "Adding Colour" + vertex[swivelIndex] ) ;
 					break ;
 				}
 				case VEC2     :
@@ -104,7 +102,6 @@ public class SGeom
 					final float u = ( float )jVertex.getDouble( "u" ) ;
 					final float v = ( float )jVertex.getDouble( "v" ) ;
 					vertex[swivelIndex] = new Vector2( u, v ) ;
-					//System.out.println( "Adding VEC2: " + vertex[swivelIndex] ) ;
 					break ;
 				}
 			}

@@ -8,7 +8,7 @@ import com.linxonline.mallet.util.MalletList ;
 /**
 	RFReader is a lexical parser of the RF format.
 
-	RF is a custom text text format that operates on a 
+	RF is a custom text format that operates on a 
 	keyword + value basis. Wrapped in { }.
 
 	By default the RFReader stores each pair as a String type.
@@ -48,7 +48,6 @@ public abstract class RFReader
 			{
 				if( openBracket == true && closedBracket == false )
 				{
-					System.out.println( "Found open bracket before closed bracket" ) ;
 					return null ;
 				}
 				else
@@ -65,7 +64,6 @@ public abstract class RFReader
 			{
 				if( closedBracket == true && openBracket == false )
 				{
-					System.out.println( "Found closed bracket before open bracket" ) ;
 					return null ;
 				}
 				else

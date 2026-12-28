@@ -32,11 +32,6 @@ public final class EnumVariable extends AVariable
 		final Class clazz = value.getDeclaringClass() ;
 		Object[] enums = clazz.getEnumConstants() ;
 
-		for( final Object e : enums )
-		{
-			System.out.println( "E: " + e.toString() ) ;
-		}
-
 		return ( Enum[] )enums ;
 	}
 

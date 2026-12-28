@@ -4,6 +4,7 @@ import java.util.List ;
 
 import com.linxonline.mallet.io.filesystem.* ;
 import com.linxonline.mallet.util.MalletList ;
+import com.linxonline.mallet.util.Logger ;
 
 public class TextReader
 {
@@ -40,7 +41,7 @@ public class TextReader
 
 		if( file.exists() == false )
 		{
-			System.out.println( "Failed to read file: " + _file ) ;
+			Logger.println( "Failed to read file: " + _file, Logger.Verbosity.MAJOR ) ;
 			return buffer.toString() ;
 		}
 
@@ -68,7 +69,7 @@ public class TextReader
 		final FileStream file = GlobalFileSystem.getFile( _file ) ;
 		if( file.exists() == false )
 		{
-			System.out.println( "Failed to read file: " + _file ) ;
+			Logger.println( "Failed to read file: " + _file, Logger.Verbosity.MAJOR ) ;
 			return MalletList.<String>newList() ;
 		}
 

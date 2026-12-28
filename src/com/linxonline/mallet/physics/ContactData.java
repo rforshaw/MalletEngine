@@ -43,8 +43,6 @@ public final class ContactData
 
 			extra = ( total <= MAX_COLLISION_POINTS ) ? extra : ( extra - ( total - MAX_COLLISION_POINTS ) ) ;
 
-			//System.out.println( "Extra: " + extra + " " + usedContacts + " " + hullSize ) ;
-
 			hulls = expand( hulls, extra * 2 ) ;
 			contacts = FloatBuffer.expand( contacts, extra * 3 ) ;
 		}
@@ -109,7 +107,6 @@ public final class ContactData
 		// We want to ensure this is indeed the case.
 
 		final int hullSize = hulls.length / 2 ;
-		//System.out.println( ( hullSize - usedContacts ) ) ;
 		if( hullSize > INITIAL_COLLISION_POINTS )
 		{
 			if( usedContacts < INITIAL_COLLISION_POINTS )

@@ -4,6 +4,7 @@ import java.util.List ;
 
 import com.linxonline.mallet.util.MalletList ;
 import com.linxonline.mallet.util.time.ElapsedTimer ;
+import com.linxonline.mallet.util.Logger ;
 
 /*==============================================================*/
 // InputState is used to create a hierarchical structure of     //
@@ -22,7 +23,7 @@ public class InputState implements IInputHandler
 	{
 		if( exists( _handler ) )
 		{
-			System.out.println( "Input Handler already exists.." + _handler ) ;
+			Logger.println( "Input Handler already exists.." + _handler, Logger.Verbosity.MAJOR ) ;
 			return ;
 		}
 
@@ -33,7 +34,7 @@ public class InputState implements IInputHandler
 	{
 		if( exists( _handler ) == false )
 		{
-			System.out.println( "Input Handler doesn't exist.." + _handler ) ;
+			Logger.println( "Input Handler doesn't exist.." + _handler, Logger.Verbosity.MAJOR ) ;
 			return ;
 		}
 

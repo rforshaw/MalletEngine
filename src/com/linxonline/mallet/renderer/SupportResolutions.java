@@ -5,10 +5,13 @@ import java.util.Map ;
 
 import com.linxonline.mallet.maths.Ratio ;
 import com.linxonline.mallet.maths.Vector2 ;
+
 import com.linxonline.mallet.io.reader.RFReader ;
+
 import com.linxonline.mallet.util.settings.Settings ;
 import com.linxonline.mallet.util.MalletList ;
 import com.linxonline.mallet.util.MalletMap ;
+import com.linxonline.mallet.util.Logger ;
 
 /**
 	SupportResolutions allows a developer to inform the Engine what resolutions & aspect-ratios
@@ -33,7 +36,7 @@ public final class SupportResolutions
 			return true ;
 		}
 
-		System.out.println( "Failed to load: " + _file ) ;
+		Logger.println( "Failed to load: " + _file, Logger.Verbosity.MAJOR ) ;
 		return false ;
 	}
 

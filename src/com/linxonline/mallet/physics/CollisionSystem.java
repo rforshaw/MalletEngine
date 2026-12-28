@@ -44,15 +44,8 @@ public final class CollisionSystem
 			return ;
 		}
 
-		//long start = System.nanoTime() ;
-
 		treeHulls.insertHulls( hulls ) ;
-		//System.out.println( "Insert: " + ( ( System.nanoTime() - start ) / 1000000L ) ) ;
-
-		//start = System.nanoTime() ;
-
 		treeHulls.update( _dt, _contacts ) ;
-		//System.out.println( "Update: " + ( ( System.nanoTime() - start ) / 1000000L ) ) ;
 
 	}
 

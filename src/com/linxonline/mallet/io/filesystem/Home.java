@@ -1,6 +1,7 @@
 package com.linxonline.mallet.io.filesystem ;
 
 import com.linxonline.mallet.util.Tuple ;
+import com.linxonline.mallet.util.Logger ;
 
 public final class Home
 {
@@ -9,7 +10,7 @@ public final class Home
 	public Home( final String _projectName )
 	{
 		homeDirectory = GlobalFileSystem.getHomeDirectory( _projectName ) ;
-		System.out.println( "Setting up home: " + homeDirectory ) ;
+		Logger.println( "Setting up home: " + homeDirectory, Logger.Verbosity.MINOR ) ;
 	}
 
 	@SafeVarargs
@@ -23,7 +24,7 @@ public final class Home
 			// base files across.
 			if( stream.mkdirs() == false )
 			{
-				System.out.println( "Unable to build application home directory." ) ;
+				Logger.println( "Unable to build application home directory.", Logger.Verbosity.MAJOR ) ;
 				// This could be caused by lack of permissions..
 				return false ;
 			}
@@ -34,7 +35,7 @@ public final class Home
 			final FileStream fromStream = GlobalFileSystem.getFile( path.getLeft() ) ;
 			if( fromStream.exists() == false || fromStream.isFile() == false )
 			{
-				System.out.println( "Can't copy: " + path.getLeft() ) ;
+				Logger.println( "Can't copy: " + path.getLeft(), Logger.Verbosity.MAJOR ) ;
 				return false ;
 			}
 
@@ -45,7 +46,7 @@ public final class Home
 				// there is no point copying it again.
 				if( fromStream.copyTo( destination ) == false )
 				{
-					System.out.println( "Failed to copy: " + path.getLeft() + " to: " + destination ) ;
+					Logger.println( "Failed to copy: " + path.getLeft() + " to: " + destination, Logger.Verbosity.MAJOR ) ;
 					return false ;
 				}
 			}

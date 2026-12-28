@@ -159,7 +159,6 @@ public final class Diff
 			final int longest = findLongest( _stream, _pos + 1, _stream.length, _compare, _offset + 1 ) ;
 			if( longest > 1 )
 			{
-				//System.out.println( "Longest: " + ( longest + 1 ) ) ;
 				return new Point( _offset, _pos, longest + 1 ) ;
 			}
 		}

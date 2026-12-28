@@ -198,7 +198,6 @@ public class Entity
 				{
 					if( toDestroy.isEmpty() == true )
 					{
-						//System.out.println( "Entity destroyed." ) ;
 						destroy = true ;
 					}
 				}

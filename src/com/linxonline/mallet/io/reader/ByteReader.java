@@ -4,6 +4,8 @@ import com.linxonline.mallet.io.filesystem.GlobalFileSystem ;
 import com.linxonline.mallet.io.filesystem.ByteInStream ;
 import com.linxonline.mallet.io.filesystem.FileStream ;
 
+import com.linxonline.mallet.util.Logger ;
+
 /**
 	Convience methods to read byte streams.
 **/
@@ -19,7 +21,7 @@ public class ByteReader
 		final FileStream file = GlobalFileSystem.getFile( _file ) ;
 		if( file.exists() == false )
 		{
-			System.out.println( "File: " + _file + " doesn't exist.." ) ;
+			Logger.println( "File: " + _file + " doesn't exist..", Logger.Verbosity.MAJOR ) ;
 			return null ;
 		}
 
