@@ -22,7 +22,7 @@ public class InputState implements IInputHandler
 	{
 		if( exists( _handler ) )
 		{
-			System.out.println( "Input Handler already exists.." ) ;
+			System.out.println( "Input Handler already exists.." + _handler ) ;
 			return ;
 		}
 
@@ -33,7 +33,7 @@ public class InputState implements IInputHandler
 	{
 		if( exists( _handler ) == false )
 		{
-			System.out.println( "Input Handler doesn't exist.." + _handler.toString() ) ;
+			System.out.println( "Input Handler doesn't exist.." + _handler ) ;
 			return ;
 		}
 

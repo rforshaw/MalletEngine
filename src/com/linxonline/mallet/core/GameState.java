@@ -51,7 +51,6 @@ public class GameState
 
 	private final List<IUpdate> mainUpdaters = MalletList.<IUpdate>newList() ;		// Updaters that are triggered on DEFAULT_TIMESTEP
 	private final List<IUpdate> drawUpdaters = MalletList.<IUpdate>newList() ;		// Updaters that are triggered on DEFAULT_FRAMERATE
-	private boolean createdUpdaters = false ;
 
 	protected final InputState inputSystem = new InputState() ;
 
@@ -67,6 +66,8 @@ public class GameState
 
 	protected final AudioSystem audioSystem = new AudioSystem() ;
 	protected final AnimationSystem animationSystem = new AnimationSystem() ;
+
+	private boolean created = false ;
 
 	protected boolean paused = false ;									// Determine whether state was paused.
 	protected double deltaUpdateTime = 0.0 ;
@@ -132,7 +133,6 @@ public class GameState
 		// Event processors need to be called last 
 		// in case developer adds more during initGame or resumeGame.
 		Event.getGlobalState().setIntercept( interceptController ) ;
-		initEventProcessors( eventBlock, interceptController ) ;
 
 		if( paused )
 		{
@@ -142,10 +142,11 @@ public class GameState
 		}
 		else
 		{
-			if( !createdUpdaters )
+			if( !created )
 			{
+				initEventProcessors( eventBlock, interceptController ) ;
 				createUpdaters( mainUpdaters, drawUpdaters ) ;
-				createdUpdaters = true ;
+				created = true ;
 			}
 			initGame() ;
 		}

@@ -163,6 +163,11 @@ public final class EntitySystem
 		return _entities ;
 	}
 
+	public boolean isEmpty()
+	{
+		return entities.isEmpty() && entitiesToAdd.isEmpty() ;
+	}
+
 	private void hookEntity( final List<Event<?>> _events, final Entity _entity )
 	{
 		_entity.passInitialEvents( _events ) ;

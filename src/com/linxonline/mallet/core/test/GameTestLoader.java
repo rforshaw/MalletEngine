@@ -90,6 +90,13 @@ public final class GameTestLoader implements IGameLoader
 
 			private final ECSUpdate<ECSUpdate.Component, Object> ecsGeneral = new ECSUpdate<ECSUpdate.Component, Object>() ;
 
+			private final Program fontProgram = ProgramAssist.add( new Program( "SIMPLE_FONT" ) ) ;
+			private final Program geomProgram = ProgramAssist.add( new Program( "SIMPLE_GEOMETRY", Shape.Style.LINE_STRIP, new Attribute[]
+			{
+				new Attribute( "inVertex", IShape.Attribute.VEC3 ),
+				new Attribute( "inColour", IShape.Attribute.FLOAT )
+			} ) ) ;
+
 			private boolean requestSwitch = false ;
 			private String switchName = null ;
 
@@ -105,7 +112,7 @@ public final class GameTestLoader implements IGameLoader
 				{
 					if( requestSwitch )
 					{
-						if( ecsCollision.isEmpty() )
+						if( ecsCollision.isEmpty() && entitySystem.isEmpty() )
 						{
 							setTransition( switchName, GameState.TRANSIST_SHUTDOWN ) ;
 							requestSwitch = false ;
@@ -117,10 +124,11 @@ public final class GameTestLoader implements IGameLoader
 			@Override
 			public void initGame()			// Called when state is started
 			{
-				//renderTextureArrayExample() ;
-				//renderTextureExample() ;
-				//renderTextExample() ;
-
+				final ECSEntity shapeEntity = renderShapeExample() ;
+				final ECSEntity geomEntity = renderGeometryExample() ;
+				final ECSEntity camEntity = createOffsideCamera() ;
+				final ECSEntity taEntity = renderTextureArrayExample() ;
+				final ECSEntity txtEntity = renderTextExample() ;
 				final ECSEntity animEntity = renderAnimationExample() ;
 				final ECSEntity collEntity = createECSEntities( 10, 10 ) ;
 				final ECSEntity mouseEntity = createMouseAnimExample() ;
@@ -131,6 +139,11 @@ public final class GameTestLoader implements IGameLoader
 					switchName = _name ;
 					requestSwitch = true ;
 
+					shapeEntity.destroy() ;
+					geomEntity.destroy() ;
+					camEntity.destroy() ;
+					taEntity.destroy() ;
+					txtEntity.destroy() ;
 					animEntity.destroy() ;
 					collEntity.destroy() ;
 					mouseEntity.destroy() ;
@@ -188,7 +201,8 @@ public final class GameTestLoader implements IGameLoader
 						messenger,
 						processor,
 						executor,
-						collision
+						collision,
+						input
 					} ;
 				} ;
 
@@ -198,6 +212,7 @@ public final class GameTestLoader implements IGameLoader
 					ecsEvents.remove( ( ECSEvent.Component )_components[1] ) ;
 					ecsExample.remove( ( ExComponent )_components[2] ) ;
 					ecsCollision.remove( ( ECSCollision.Component )_components[3] ) ;
+					ecsInput.remove( ( ECSInput.Component )_components[4] ) ;
 				} ;
 
 				final ECSEntity entity = new ECSEntity( create, destroy ) ;
@@ -207,7 +222,7 @@ public final class GameTestLoader implements IGameLoader
 			/**
 				Add a texture array and render directly to the renderer
 			**/
-			public void renderTextureArrayExample()
+			public ECSEntity renderTextureArrayExample()
 			{
 				final TextureArray ex1 = TextureArray.create( new String[]
 				{
@@ -246,123 +261,183 @@ public final class GameTestLoader implements IGameLoader
 
 					final GeometryBuffer geometry = updater.getBuffer( 0 ) ;
 					geometry.addDraw( draw ) ;
+					updater.forceUpdate() ;
+
+					final ECSEntity.ICreate<Object> create = ( final ECSEntity _parent, final Object _data ) ->
+					{
+						return new ECSEntity.Component[] { } ;
+					} ;
+
+					final ECSEntity.IDestroy destroy = ( final ECSEntity.Component[] _components ) ->
+					{
+						geometry.removeDraw( draw ) ;
+						updater.forceUpdate() ;
+					} ;
+
+					final ECSEntity entity = new ECSEntity( create, destroy ) ;
+					return entity ;
 				}
 			}
 
-			public void renderTextureExample()
+			public ECSEntity createOffsideCamera()
+			{
+				final World world = WorldAssist.getDefault() ;
+
+				final IntVector2 dim = world.getRenderDimensions( new IntVector2() ) ;
+				final int left = ( int )( -dim.x * 0.5f ) ;
+				final int right = left + dim.x ;
+
+				final int top = ( int )( -dim.y * 0.5f ) ;
+				final int bottom = top + dim.y ;
+
+				final Camera cam = CameraAssist.add( new Camera( "OFFSIDE" ) ) ;
+				cam.setOrthographic( Camera.Mode.WORLD, top, bottom, left, right, -1000.0f, 1000.0f ) ;
+				cam.setScreenResolution( dim.x / 4, dim.y / 4 ) ;
+
+				world.addCamera( cam ) ;
+
+				final ECSEntity.ICreate<Object> create = ( final ECSEntity _parent, final Object _data ) ->
+				{
+					return new ECSEntity.Component[] { } ;
+				} ;
+
+				final ECSEntity.IDestroy destroy = ( final ECSEntity.Component[] _components ) ->
+				{
+					world.removeCamera( cam ) ;
+					WorldAssist.update( world ) ;
+
+					CameraAssist.remove( cam ) ;
+				} ;
+
+				final ECSEntity entity = new ECSEntity( create, destroy ) ;
+				return entity ;
+			}
+
+			public ECSEntity renderGeometryExample()
 			{
 				final World world = WorldAssist.getDefault() ;
 				final DrawUpdaterPool pool = RenderPools.getDrawUpdaterPool() ;
 
-				final Program geomProgram = ProgramAssist.add( new Program( "SIMPLE_GEOMETRY", Shape.Style.LINE_STRIP, new Attribute[]
+				final Colour colour = new Colour( 255, 255, 255 ) ;
+				final Shape lines = new Shape( Shape.Style.LINE_STRIP, 7, 6 ) ;
+				lines.copyVertex( Shape.construct( 0, 10, 0, colour ) ) ;
+				lines.copyVertex( Shape.construct( 0, 0, 0, colour ) ) ;
+				lines.copyVertex( Shape.construct( 100, 0, 0, colour ) ) ;
+				lines.copyVertex( Shape.construct( 100, 5, 0, colour ) ) ;
+				lines.copyVertex( Shape.construct( 200, 0, 0, colour ) ) ;
+				lines.copyVertex( Shape.construct( 200, 10, 0, colour ) ) ;
+
+				lines.addIndex( 0 ) ;
+				lines.addIndex( 1 ) ;
+				lines.addIndex( 2 ) ;
+				lines.addIndex( 3 ) ;
+				lines.addIndex( 2 ) ;
+				lines.addIndex( 4 ) ;
+				lines.addIndex( 5 ) ;
+
+				final Draw draw = new Draw() ;
+				draw.setPosition( 0.0f, 50.0f, 0.0f ) ;
+				draw.setOffset( -100.0f, 0.0f, 0.0f ) ;
+				draw.setShape( lines ) ;
+
+				final DrawUpdater updater = pool.getOrCreate( world, geomProgram, lines, false, 10 ) ;
+
+				final GeometryBuffer geometry = updater.getBuffer( 0 ) ;
+				geometry.addDraw( draw ) ;
+				updater.forceUpdate() ;
+
+				final ECSEntity.ICreate<Object> create = ( final ECSEntity _parent, final Object _data ) ->
 				{
-					new Attribute( "inVertex", IShape.Attribute.VEC3 ),
-					new Attribute( "inColour", IShape.Attribute.FLOAT )
-				} ) ) ;
+					return new ECSEntity.Component[] { } ;
+				} ;
 
+				final ECSEntity.IDestroy destroy = ( final ECSEntity.Component[] _components ) ->
 				{
-					final IntVector2 dim = world.getRenderDimensions( new IntVector2() ) ;
-					final int left = ( int )( -dim.x * 0.5f ) ;
-					final int right = left + dim.x ;
+					geometry.removeDraw( draw ) ;
+					updater.forceUpdate() ;
+				} ;
 
-					final int top = ( int )( -dim.y * 0.5f ) ;
-					final int bottom = top + dim.y ;
+				final ECSEntity entity = new ECSEntity( create, destroy ) ;
+				return entity ;
+			}
 
-					final Camera cam = CameraAssist.add( new Camera( "OFFSIDE" ) ) ;
-					cam.setOrthographic( Camera.Mode.WORLD, top, bottom, left, right, -1000.0f, 1000.0f ) ;
-					cam.setScreenResolution( dim.x / 4, dim.y / 4 ) ;
+			public ECSEntity renderShapeExample()
+			{
+				final World world = WorldAssist.getDefault() ;
+				final DrawUpdaterPool pool = RenderPools.getDrawUpdaterPool() ;
 
-					world.addCamera( cam ) ;
-				}
+				final int width = 64 ;
+				final int height = 64 ;
 
+				final IShape.Attribute[] attributes = new IShape.Attribute[]
 				{
-					final Colour colour = new Colour( 255, 255, 255 ) ;
-					final Shape lines = new Shape( Shape.Style.LINE_STRIP, 7, 6 ) ;
-					lines.copyVertex( Shape.construct( 0, 10, 0, colour ) ) ;
-					lines.copyVertex( Shape.construct( 0, 0, 0, colour ) ) ;
-					lines.copyVertex( Shape.construct( 100, 0, 0, colour ) ) ;
-					lines.copyVertex( Shape.construct( 100, 5, 0, colour ) ) ;
-					lines.copyVertex( Shape.construct( 200, 0, 0, colour ) ) ;
-					lines.copyVertex( Shape.construct( 200, 10, 0, colour ) ) ;
+					IShape.Attribute.VEC3,
+					IShape.Attribute.FLOAT,
+					IShape.Attribute.VEC2
+				} ;
 
-					lines.addIndex( 0 ) ;
-					lines.addIndex( 1 ) ;
-					lines.addIndex( 2 ) ;
-					lines.addIndex( 3 ) ;
-					lines.addIndex( 2 ) ;
-					lines.addIndex( 4 ) ;
-					lines.addIndex( 5 ) ;
+				final Vector3 position = new Vector3() ;
+				final Colour white = Colour.white() ;
+				final Vector2 uv = new Vector2() ;
+				final Object[] vertex = new Object[] { position, white, uv } ; 
 
-					final Draw draw = new Draw() ;
-					draw.setPosition( 0.0f, 50.0f, 0.0f ) ;
-					draw.setOffset( -100.0f, 0.0f, 0.0f ) ;
-					draw.setShape( lines ) ;
+				final HEShape plane = new HEShape( attributes ) ;
+				final HEShape.Vertex v0 = plane.addVertex( vertex ) ;
 
-					final DrawUpdater updater = pool.getOrCreate( world, geomProgram, lines, false, 10 ) ;
+				position.setXYZ( 0.0f, height, 0.0f ) ;
+				uv.setXY( 0.0f, 1.0f ) ;
+				final HEShape.Vertex v1 = plane.addVertex( vertex ) ;
 
-					final GeometryBuffer geometry = updater.getBuffer( 0 ) ;
-					geometry.addDraw( draw ) ;
-				}
+				final HEShape.Edge e0 = plane.addEdge( v0, v1 ) ;
 
+				final HEShape.Edge e1 = e0.extrude() ;
+				e1.translateVector3( 0, 64.0f, 0.0f, 0.0f ) ;
+				e1.translateVector2( 2, 1.0f, 0.0f ) ;
+
+				final HEShape.Edge e2 = e1.getPair().extrude() ;
+				e2.translateVector3( 0, 64.0f, 0.0f, 0.0f ) ;
+				e2.translateVector2( 2, 1.0f, 0.0f ) ;
+
+				final HEShape.Edge e3 = e2.getPair().extrude() ;
+				e3.translateVector3( 0, 64.0f, 0.0f, 0.0f ) ;
+				e3.translateVector2( 2, 1.0f, 0.0f ) ;
+
+				final HEShape.Edge e4 = e3.insert( 0.5f ) ;
+				final HEShape.Edge e5 = e4.getPair().extrude() ;
+				e5.translateVector3( 0, 64.0f, 0.0f, 0.0f ) ;
+				e5.translateVector2( 2, 1.0f, 0.0f ) ;
+
+				final Draw draw = new Draw() ;
+				draw.setPosition( 415.0f, 385.0f, 0.0f ) ;
+				draw.setOffset( -( width / 2 ), -( height / 2 ), 0.0f ) ;
+				draw.setShape( plane ) ;
+
+				final Program program = materialPool.create( "base/materials/example.mat" ) ;
+				final DrawUpdater updater = pool.getOrCreate( world, program, plane, true, 10 ) ;
+
+				final GeometryBuffer geometry = updater.getBuffer( 0 ) ;
+				geometry.addDraw( draw ) ;
+				updater.forceUpdate() ;
+
+				final HEShape.Edge closestEdge = plane.getClosestEdge( 512.0f, 33.0f, 0.0f ) ;
+				System.out.println( "Found Closest Edge: " + closestEdge.getOrigin().getVector3( 0, new Vector3() ) ) ;
+
+				final HEShape.Vertex closestVertex = plane.getClosestVertex( 512.0f, 33.0f, 0.0f ) ;
+				System.out.println( "Found Closest Vertex: " + closestVertex.getVector3( 0, new Vector3() ) ) ;
+
+				final ECSEntity.ICreate<Object> create = ( final ECSEntity _parent, final Object _data ) ->
 				{
-					final int width = 64 ;
-					final int height = 64 ;
+					return new ECSEntity.Component[] { } ;
+				} ;
 
-					final IShape.Attribute[] attributes = new IShape.Attribute[]
-					{
-						IShape.Attribute.VEC3,
-						IShape.Attribute.FLOAT,
-						IShape.Attribute.VEC2
-					} ;
+				final ECSEntity.IDestroy destroy = ( final ECSEntity.Component[] _components ) ->
+				{
+					geometry.removeDraw( draw ) ;
+					updater.forceUpdate() ;
+				} ;
 
-					final Vector3 position = new Vector3() ;
-					final Colour white = Colour.white() ;
-					final Vector2 uv = new Vector2() ;
-					final Object[] vertex = new Object[] { position, white, uv } ; 
-
-					final HEShape plane = new HEShape( attributes ) ;
-					final HEShape.Vertex v0 = plane.addVertex( vertex ) ;
-
-					position.setXYZ( 0.0f, height, 0.0f ) ;
-					uv.setXY( 0.0f, 1.0f ) ;
-					final HEShape.Vertex v1 = plane.addVertex( vertex ) ;
-
-					final HEShape.Edge e0 = plane.addEdge( v0, v1 ) ;
-
-					final HEShape.Edge e1 = e0.extrude() ;
-					e1.translateVector3( 0, 64.0f, 0.0f, 0.0f ) ;
-					e1.translateVector2( 2, 1.0f, 0.0f ) ;
-
-					final HEShape.Edge e2 = e1.getPair().extrude() ;
-					e2.translateVector3( 0, 64.0f, 0.0f, 0.0f ) ;
-					e2.translateVector2( 2, 1.0f, 0.0f ) ;
-
-					final HEShape.Edge e3 = e2.getPair().extrude() ;
-					e3.translateVector3( 0, 64.0f, 0.0f, 0.0f ) ;
-					e3.translateVector2( 2, 1.0f, 0.0f ) ;
-
-					final HEShape.Edge e4 = e3.insert( 0.5f ) ;
-					final HEShape.Edge e5 = e4.getPair().extrude() ;
-					e5.translateVector3( 0, 64.0f, 0.0f, 0.0f ) ;
-					e5.translateVector2( 2, 1.0f, 0.0f ) ;
-
-					final Draw draw = new Draw() ;
-					draw.setPosition( 415.0f, 385.0f, 0.0f ) ;
-					draw.setOffset( -( width / 2 ), -( height / 2 ), 0.0f ) ;
-					draw.setShape( plane ) ;
-
-					final Program program = materialPool.create( "base/materials/example.mat" ) ;
-					final DrawUpdater updater = pool.getOrCreate( world, program, plane, true, 10 ) ;
-
-					final GeometryBuffer geometry = updater.getBuffer( 0 ) ;
-					geometry.addDraw( draw ) ;
-
-					final HEShape.Edge closestEdge = plane.getClosestEdge( 512.0f, 33.0f, 0.0f ) ;
-					System.out.println( "Found Closest Edge: " + closestEdge.getOrigin().getVector3( 0, new Vector3() ) ) ;
-
-					final HEShape.Vertex closestVertex = plane.getClosestVertex( 512.0f, 33.0f, 0.0f ) ;
-					System.out.println( "Found Closest Vertex: " + closestVertex.getVector3( 0, new Vector3() ) ) ;
-				}
+				final ECSEntity entity = new ECSEntity( create, destroy ) ;
+				return entity ;
 			}
 
 			/**
@@ -382,7 +457,7 @@ public final class GameTestLoader implements IGameLoader
 				AnimationAssist.add( booklet ) ;
 				booklet.addAnimation( "DEFAULT", AnimatorGenerator.load( "base/anim/example.anim", new SimpleFrame.Generator() )  ) ;
 				booklet.play( "DEFAULT" ) ;
-			
+
 				final ECSEntity.ICreate<Object> create = ( final ECSEntity _parent, final Object _data ) ->
 				{
 					return new ECSEntity.Component[] { } ;
@@ -401,7 +476,7 @@ public final class GameTestLoader implements IGameLoader
 			/**
 				Add text and render directly to the renderer
 			**/
-			public void renderTextExample()
+			public ECSEntity renderTextExample()
 			{
 				final World world = WorldAssist.getDefault() ;
 
@@ -410,14 +485,28 @@ public final class GameTestLoader implements IGameLoader
 				draw.setColour( new Colour( 144, 195, 212 ) ) ;
 				draw.setBoundary( 50.0f, 80.0f ) ;
 
-				final Program program = ProgramAssist.add( new Program( "SIMPLE_FONT" ) ) ;
-				program.mapUniform( "inTex0", new Font( "Arial", 20 ) ) ;
+				fontProgram.mapUniform( "inTex0", new Font( "Arial", 20 ) ) ;
 
 				final TextUpdaterPool pool = RenderPools.getTextUpdaterPool() ;
-				final TextUpdater updater = pool.getOrCreate( world, program, false, 200 ) ;
+				final TextUpdater updater = pool.getOrCreate( world, fontProgram, false, 200 ) ;
 
 				final TextBuffer geometry = updater.getBuffer( 0 ) ;
 				geometry.addDraw( draw ) ;
+				updater.forceUpdate() ;
+
+				final ECSEntity.ICreate<Object> create = ( final ECSEntity _parent, final Object _data ) ->
+				{
+					return new ECSEntity.Component[] { } ;
+				} ;
+
+				final ECSEntity.IDestroy destroy = ( final ECSEntity.Component[] _components ) ->
+				{
+					geometry.removeDraw( draw ) ;
+					updater.forceUpdate() ;
+				} ;
+
+				final ECSEntity entity = new ECSEntity( create, destroy ) ;
+				return entity ;
 			}
 
 			/**
@@ -515,6 +604,7 @@ public final class GameTestLoader implements IGameLoader
 					draw.setShape( shape ) ;
 
 					geometry.addDraw( draw ) ;
+					updater.forceUpdate() ;
 
 					return new ECSEntity.Component[]
 					{
