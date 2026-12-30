@@ -364,6 +364,8 @@ public class UIWrapper extends UIElement
 		private DrawUpdater updater ;
 		protected Draw draw = new Draw() ;
 
+		private Connect.Slot<UIElement> layerSlot ;
+
 		public GUILineDraw( final UIElement _parent )
 		{
 			super( UIFactory.createMeta( "GUILINEDRAW" ), _parent ) ;
@@ -430,15 +432,14 @@ public class UIWrapper extends UIElement
 		}
 
 		@Override
-		public void layerUpdated( int _layer )
+		public Connect.Slot<UIElement> layerSlot()
 		{
-			if( updater != null )
+			layerSlot = ( layerSlot != null ) ? layerSlot : ( final UIElement _parent ) ->
 			{
-				final GeometryBuffer geometry = updater.getBuffer( 0 ) ;
-				geometry.removeDraw( draw ) ;
-			}
+				updateLayer( getLayer() ) ;
+			} ;
 
-			updater = GUI.getDrawUpdater( getWorld(), ( Shape )draw.getShape(), _layer ) ;
+			return layerSlot ;
 		}
 
 		@Override
@@ -459,6 +460,17 @@ public class UIWrapper extends UIElement
 
 				updater.makeDirty() ;
 			}
+		}
+
+		private void updateLayer( final int _layer )
+		{
+			if( updater != null )
+			{
+				final GeometryBuffer geometry = updater.getBuffer( 0 ) ;
+				geometry.removeDraw( draw ) ;
+			}
+
+			updater = GUI.getDrawUpdater( getWorld(), ( Shape )draw.getShape(), _layer ) ;
 		}
 
 		private void updateLength( final Vector3 _length, final Vector3 _toUpdate )

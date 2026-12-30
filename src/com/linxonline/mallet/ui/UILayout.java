@@ -246,6 +246,10 @@ public class UILayout extends UIElement implements IChildren
 		}
 
 		dirtyChildren = children.update( _dt ) ;
+		if( dirtyChildren )
+		{
+			makeDirty() ;
+		}
 	}
 
 	public final void setType( final ILayout.Type _type )

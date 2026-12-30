@@ -23,6 +23,7 @@ public abstract class GUIComponent extends UIElement.Component
 {
 	private World world = null ;
 
+	private int layer = 0 ;
 	private int layerOffset = 0 ;
 
 	private final Vector3 position = new Vector3() ;
@@ -57,7 +58,6 @@ public abstract class GUIComponent extends UIElement.Component
 	private final Connect.Slot<UIElement> lengthSlot = ( final UIElement _parent ) ->
 	{
 		length.setXYZ( _parent.getLength() ) ;
-		lengthUpdated() ;
 	} ;
 
 	private final Connect.Slot<UIElement> marginSlot = ( final UIElement _parent ) ->
@@ -67,13 +67,15 @@ public abstract class GUIComponent extends UIElement.Component
 
 	private final Connect.Slot<UIElement> layerSlot = ( final UIElement _parent ) ->
 	{
-		layerUpdated( getLayer() ) ;
+		layer = _parent.getLayer() ;
 	} ;
 
 	public GUIComponent( final UIElement.MetaComponent _meta, final UIElement _parent )
 	{
 		_parent.super( _meta ) ;
+
 		visible = _parent.isVisible() ;
+		layer = _parent.getLayer() ;
 
 		position.setXYZ( _parent.getPosition() ) ;
 		offset.setXYZ( _parent.getOffset() ) ;
@@ -86,6 +88,7 @@ public abstract class GUIComponent extends UIElement.Component
 		UIElement.connect( _parent, _parent.offsetChanged,   offsetSlot() ) ;
 		UIElement.connect( _parent, _parent.lengthChanged,   lengthSlot() ) ;
 		UIElement.connect( _parent, _parent.marginChanged,   marginSlot() ) ;
+		UIElement.connect( _parent, _parent.layerChanged,    layerSlot() ) ;
 	}
 
 	/**
@@ -99,16 +102,6 @@ public abstract class GUIComponent extends UIElement.Component
 		expected to display nothing.
 	*/
 	public abstract void removeDraws() ;
-
-	/**
-		Called when the UIElements layer has changed.
-	*/
-	public abstract void layerUpdated( int _layer ) ;
-
-	/**
-		Called when the UIElement's length has changed.
-	*/
-	public void lengthUpdated() {}
 
 	@Override
 	public void setWorld( final World _world )
@@ -147,8 +140,6 @@ public abstract class GUIComponent extends UIElement.Component
 	*/
 	public int getLayer()
 	{
-		final UIElement parent = getParent() ;
-		final int layer = ( parent != null ) ? parent.getLayer() : 0 ;
 		return layer + layerOffset ;
 	}
 
@@ -172,11 +163,16 @@ public abstract class GUIComponent extends UIElement.Component
 		return margin ;
 	}
 
+	public boolean isVisible()
+	{
+		return visible ;
+	}
+
 	/**
 		This slot is called when the parent element has been made 
 		visible and is expected to display something to the screen.
 	*/
-	public final Connect.Slot<UIElement> addDrawSlot()
+	public Connect.Slot<UIElement> addDrawSlot()
 	{
 		return addDrawSlot ;
 	}
@@ -185,7 +181,7 @@ public abstract class GUIComponent extends UIElement.Component
 		This slot is called when the parent element has been made 
 		invisible and is expected to not display anything to the screen.
 	*/
-	public final Connect.Slot<UIElement> removeDrawSlot()
+	public Connect.Slot<UIElement> removeDrawSlot()
 	{
 		return removeDrawSlot ;
 	}
@@ -194,7 +190,7 @@ public abstract class GUIComponent extends UIElement.Component
 		This slot is called when the parent element has changed 
 		position and the GUI is expected to reflect that.
 	*/
-	public final Connect.Slot<UIElement> positionSlot()
+	public Connect.Slot<UIElement> positionSlot()
 	{
 		return positionSlot ;
 	}
@@ -203,7 +199,7 @@ public abstract class GUIComponent extends UIElement.Component
 		This slot is called when the parent element has changed 
 		offset and the GUI is expected to reflect that.
 	*/
-	public final Connect.Slot<UIElement> offsetSlot()
+	public Connect.Slot<UIElement> offsetSlot()
 	{
 		return offsetSlot ;
 	}
@@ -212,7 +208,7 @@ public abstract class GUIComponent extends UIElement.Component
 		This slot is called when the parent element has changed 
 		length and the GUI is expected to reflect that.
 	*/
-	public final Connect.Slot<UIElement> lengthSlot()
+	public Connect.Slot<UIElement> lengthSlot()
 	{
 		return lengthSlot ;
 	}
@@ -221,9 +217,18 @@ public abstract class GUIComponent extends UIElement.Component
 		This slot is called when the parent element has changed 
 		margin and the GUI is expected to reflect that.
 	*/
-	public final Connect.Slot<UIElement> marginSlot()
+	public Connect.Slot<UIElement> marginSlot()
 	{
 		return marginSlot ;
+	}
+
+	/**
+		This slot is called when the parent element has changed
+		layer and the GUI is expected to reflect that.
+	*/
+	public Connect.Slot<UIElement> layerSlot()
+	{
+		return layerSlot ;
 	}
 
 	@Override
@@ -235,6 +240,7 @@ public abstract class GUIComponent extends UIElement.Component
 		UIElement.disconnect( parent, parent.positionChanged, positionSlot() ) ;
 		UIElement.disconnect( parent, parent.offsetChanged,   offsetSlot() ) ;
 		UIElement.disconnect( parent, parent.lengthChanged,   lengthSlot() ) ;
+		UIElement.disconnect( parent, parent.layerChanged,    layerSlot() ) ;
 
 		removeDraws() ;
 

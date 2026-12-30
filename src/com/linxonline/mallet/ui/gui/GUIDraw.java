@@ -22,19 +22,28 @@ public class GUIDraw extends GUIComponent
 
 	private boolean geometryChanged = false ;
 
+	private Connect.Slot<UIElement> lengthSlot ;
+	private Connect.Slot<UIElement> offsetSlot ;
+	private Connect.Slot<UIElement> layerSlot = ( UIElement _p ) -> updateLayer() ;
+
 	public GUIDraw( final Meta _meta, final UIElement _parent )
 	{
 		super( _meta, _parent ) ;
+
 		retainRatio = _meta.isRetainRatio() ;
 		drawAlignmentX = _meta.getAlignmentX() ;
 		drawAlignmentY = _meta.getAlignmentY() ;
+
 		colour = _meta.getColour( new Colour() ) ;
 		sheet = new Texture( _meta.getSheet(), Texture.Filter.LINEAR, Texture.Wrap.CLAMP_EDGE ) ;
 		uv = _meta.getUV( new UIElement.UV() ) ;
 
 		updateLength( _parent.getLength(), getLength() ) ;
 		updateOffset( _parent.getOffset(), getOffset() ) ;
+
 		constructDraws() ;
+
+		UIElement.connect( _parent, _parent.layerChanged, layerSlot ) ;
 	}
 
 	public void setRetainRatio( final boolean _ratio )
@@ -110,30 +119,6 @@ public class GUIDraw extends GUIComponent
 	}
 
 	@Override
-	public void layerUpdated( int _layer )
-	{
-		if( updater != null )
-		{
-			geometry.removeDraw( draw ) ;
-			updater.forceUpdate() ;
-		}
-
-		final Shape shape = ( Shape )draw.getShape() ;
-		updater = GUI.getDrawUpdater( getWorld(), sheet, shape, _layer ) ;
-
-		geometry = updater.getBuffer( 0 ) ;
-		geometry.addDraws( draw ) ;
-
-		geometryChanged = true ;
-	}
-
-	@Override
-	public void lengthUpdated()
-	{
-		geometryChanged = true ;
-	}
-
-	@Override
 	public void refresh()
 	{
 		super.refresh() ;
@@ -141,9 +126,6 @@ public class GUIDraw extends GUIComponent
 
 		final Vector3 position = getPosition() ;
 		final Vector3 offset = getOffset() ;
-
-		updateLength( parent.getLength(), getLength() ) ;
-		updateOffset( parent.getOffset(), offset ) ;
 
 		draw.setPositionInstant( position.x, position.y, position.z ) ;
 		draw.setOffsetInstant( offset.x, offset.y, offset.z ) ;
@@ -160,20 +142,48 @@ public class GUIDraw extends GUIComponent
 		}
 	}
 
-	public void updateGeometry( final Shape _geometry )
+	@Override
+	public Connect.Slot<UIElement> lengthSlot()
 	{
-		Shape.updatePlaneGeometry( _geometry, getLength() ) ;
+		lengthSlot = ( lengthSlot != null ) ? lengthSlot : ( final UIElement _parent ) ->
+		{
+			updateLength( _parent.getLength(), getLength() ) ;
+			updateOffset( _parent.getOffset(), getOffset() ) ;
+			geometryChanged = true ;
+		} ;
+
+		return lengthSlot ;
+	}
+
+	@Override
+	public Connect.Slot<UIElement> offsetSlot()
+	{
+		offsetSlot = ( offsetSlot != null ) ? offsetSlot : ( final UIElement _parent ) ->
+		{
+			updateOffset( _parent.getOffset(), getOffset() ) ;
+		} ;
+
+		return offsetSlot ;
 	}
 
 	@Override
 	public void shutdown()
 	{
+		final UIElement parent = getParent() ;
+		UIElement.disconnect( parent, parent.layerChanged, layerSlot ) ;
+
 		super.shutdown() ;
+
 		updater = null ;
 		geometry = null ;
 	}
 
-	private void updateLength( final Vector3 _length, final Vector3 _toUpdate )
+	protected void updateGeometry( final Shape _geometry )
+	{
+		Shape.updatePlaneGeometry( _geometry, getLength() ) ;
+	}
+
+	protected void updateLength( final Vector3 _length, final Vector3 _toUpdate )
 	{
 		if( uv == null || retainRatio == false )
 		{
@@ -189,6 +199,23 @@ public class GUIDraw extends GUIComponent
 	{
 		UI.align( drawAlignmentX, drawAlignmentY, _toUpdate, getLength(), getParent().getLength() ) ;
 		_toUpdate.add( _offset ) ;
+	}
+
+	private void updateLayer()
+	{
+		if( !isVisible() )
+		{
+			return ;
+		}
+
+		final World world = getWorld() ;
+		if( world == null )
+		{
+			return ;
+		}
+
+		removeDraws() ;
+		addDraws( world ) ;
 	}
 
 	public DrawUpdater getUpdater()

@@ -1,6 +1,8 @@
 package com.linxonline.mallet.ui.gui ;
 
 import com.linxonline.mallet.io.GlobalClipboard ;
+import com.linxonline.mallet.util.time.DefaultTimer ;
+
 import com.linxonline.mallet.renderer.* ;
 import com.linxonline.mallet.maths.* ;
 import com.linxonline.mallet.ui.* ;
@@ -9,7 +11,7 @@ import com.linxonline.mallet.input.* ;
 public class GUIEditText extends GUIText
 {
 	private boolean onlyNumbers = false ;
-	private boolean editing = false ;
+	private boolean action = false ;
 	private boolean blinkCursor = false ;
 
 	private Draw cursorDraw = new Draw() ;
@@ -23,16 +25,17 @@ public class GUIEditText extends GUIText
 	private int start = 0 ;
 	private int end = 0 ;
 
+	private long cursorTime = 0L ;
+
 	private final Connect.Slot<UITextField> elementDisengagedSlot =  ( final UITextField _textfield ) ->
 	{
-		editing = false ;
 		_textfield.makeDirty() ;
 	} ;
 
 	public GUIEditText( final Meta _meta, final UITextField _parent )
 	{
 		super( _meta, _parent.getText(), _parent ) ;
-		UIElement.connect( _parent, _parent.elementDisengaged, elementDisengagedSlot ) ;
+		UITextField.connect( _parent, _parent.elementDisengaged, elementDisengagedSlot ) ;
 
 		drawPlaceholder.getText().append( _meta.getPlaceholder() ) ;
 		onlyNumbers = _meta.isOnlyNumbers() ;
@@ -145,27 +148,6 @@ public class GUIEditText extends GUIText
 	}
 
 	@Override
-	public void layerUpdated( final int _layer )
-	{
-		final TextUpdater updater = getUpdater() ;
-		if( updater != null )
-		{
-			final TextBuffer geometry = updater.getBuffer( 0 ) ;
-			geometry.removeDraw( drawPlaceholder ) ;
-			updater.forceUpdate() ;
-		}
-
-		super.layerUpdated( _layer ) ;
-
-		cursorGeometry.removeDraw( cursorDraw ) ;
-		cursorUpdater.forceUpdate() ;
-
-		cursorUpdater = GUI.getDrawUpdater( getWorld(), ( Shape )cursorDraw.getShape(), _layer ) ;
-		cursorGeometry = cursorUpdater.getBuffer( 0 ) ;
-		cursorGeometry.addDraw( cursorDraw ) ;
-	}
-
-	@Override
 	public void refresh()
 	{
 		super.refresh() ;
@@ -183,18 +165,34 @@ public class GUIEditText extends GUIText
 
 		updateTextRange() ;
 
-		if( isEditing() == true )
+		if( isEditing() )
 		{
+			final long time = DefaultTimer.currentTimeMillis() ;
+			final long delta = time - cursorTime ;
+
 			cursorDraw.setPositionInstant( position.x + margin.x, position.y + margin.y, position.z + margin.z ) ;
 			final int index = parent.getCursorIndex() ;
 
 			final float xOffset = offset.x + font.stringWidth( edit, start, index ) ;
 			cursorDraw.setOffsetInstant( xOffset, offset.y, offset.z ) ;
-			cursorDraw.setHidden( false ) ;
+
+			if( action )
+			{
+				cursorDraw.setHidden( false ) ;
+				action = ( delta >= 1000L ) ? false : true ;
+			}
+			else if( delta >= 500L )
+			{
+				cursorDraw.setHidden( !cursorDraw.isHidden() ) ;
+				cursorTime = time ;
+			}
+
 			cursorUpdater.forceUpdate() ;
 
 			drawPlaceholder.setHidden( true ) ;
 			getUpdater().forceUpdate() ;
+
+			parent.makeDirty() ;
 		}
 		else
 		{
@@ -232,7 +230,34 @@ public class GUIEditText extends GUIText
 
 	private boolean isEditing()
 	{
-		return editing ;
+		return getParent().isEditing() ;
+	}
+
+	@Override
+	protected void updateLayer()
+	{
+		final World world = getWorld() ;
+		if( world == null )
+		{
+			return ;
+		}
+
+		final TextUpdater updater = getUpdater() ;
+		if( updater != null )
+		{
+			final TextBuffer geometry = updater.getBuffer( 0 ) ;
+			geometry.removeDraw( drawPlaceholder ) ;
+			updater.forceUpdate() ;
+		}
+
+		super.updateLayer() ;
+
+		cursorGeometry.removeDraw( cursorDraw ) ;
+		cursorUpdater.forceUpdate() ;
+
+		cursorUpdater = GUI.getDrawUpdater( world, ( Shape )cursorDraw.getShape(), getLayer() ) ;
+		cursorGeometry = cursorUpdater.getBuffer( 0 ) ;
+		cursorGeometry.addDraw( cursorDraw ) ;
 	}
 
 	private void updateTextRange()
@@ -260,7 +285,7 @@ public class GUIEditText extends GUIText
 	@Override
 	public InputEvent.Action keyReleased( final InputEvent _input )
 	{
-		if( isEditing() == false )
+		if( !isEditing() )
 		{
 			return InputEvent.Action.PROPAGATE ;
 		}
@@ -279,13 +304,15 @@ public class GUIEditText extends GUIText
 			}
 		}
 
+		action = true ;
+		cursorTime = DefaultTimer.currentTimeMillis() ;
 		return InputEvent.Action.CONSUME ;
 	}
 	
 	@Override
 	public InputEvent.Action keyPressed( final InputEvent _input )
 	{
-		if( isEditing() == false )
+		if( !isEditing() )
 		{
 			return InputEvent.Action.PROPAGATE ;
 		}
@@ -320,6 +347,7 @@ public class GUIEditText extends GUIText
 			case ENTER        :
 			case TAB          :
 			case CAPS_LOCK    :
+			case NUM_LOCK     :
 			case WINDOWS      : break ;
 			case CTRL         :
 			{
@@ -391,6 +419,8 @@ public class GUIEditText extends GUIText
 			}
 		}
 
+		action = true ;
+		cursorTime = DefaultTimer.currentTimeMillis() ;
 		return InputEvent.Action.CONSUME ;
 	}
 
@@ -437,7 +467,7 @@ public class GUIEditText extends GUIText
 			{
 				return false ;
 			}
-			
+
 			if( c != '.' && Character.isDigit( c ) == false )
 			{
 				return false ;
@@ -456,8 +486,6 @@ public class GUIEditText extends GUIText
 	@Override
 	public InputEvent.Action mouseReleased( final InputEvent _input )
 	{
-		editing = true ;
-
 		final UITextField parent = getParent() ;
 		final Vector3 position = parent.getPosition() ;
 		final StringBuilder text = getText() ;

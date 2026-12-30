@@ -39,11 +39,11 @@ public final class Connect
 	public Connect() {}
 
 	/**
-		Connect the slot to the signal, a signal may contain 
-		multiple data-points if any of those data points change 
-		the slot will be informed of the change.
+		Connect a signal to a slot, this signal should be associated
+		with a particular element that calls the signal.
 
-		Signals or Variables can not be immutable - for example String.
+		There is no point passing an element and a signal where
+		the element never calls the signal.
 	*/
 	public <T> boolean connect( final T _element, final Signal _signal, final Slot<? super T> _slot )
 	{
@@ -94,6 +94,12 @@ public final class Connect
 	{
 		if( _element == null )
 		{
+			Logger.println( "Unable to disconnect slot from element - element is null.", Logger.Verbosity.MAJOR ) ;
+			return false ;
+		}
+
+		if( _signal == null )
+		{
 			Logger.println( "Unable to disconnect slot from signal - signal is null.", Logger.Verbosity.MAJOR ) ;
 			return false ;
 		}
@@ -107,7 +113,7 @@ public final class Connect
 		final Map<Signal, List<Slot<Object>>> lookups = connections.get( _element ) ;
 		if( lookups == null )
 		{
-			Logger.println( _element + " element has no connections.", Logger.Verbosity.MAJOR ) ;
+			Logger.println( _element + " element has no signals.", Logger.Verbosity.MAJOR ) ;
 			return false ;
 		}
 
@@ -141,7 +147,7 @@ public final class Connect
 	{
 		if( _element == null )
 		{
-			Logger.println( "Unable to disconnect slots from signal - signal is null.", Logger.Verbosity.MAJOR ) ;
+			Logger.println( "Unable to disconnect - element is null.", Logger.Verbosity.MAJOR ) ;
 			return false ;
 		}
 
@@ -157,10 +163,16 @@ public final class Connect
 	{
 		if( _element == null )
 		{
+			Logger.println( "Unable to inform connections - element is null", Logger.Verbosity.MAJOR ) ;
+			return ;
+		}
+
+		if( _signal == null )
+		{
 			Logger.println( "Unable to inform connections - signal is null", Logger.Verbosity.MAJOR ) ;
 			return ;
 		}
-	
+
 		final Map<Signal, List<Slot<Object>>> lookups = connections.get( _element ) ;
 		if( lookups == null )
 		{

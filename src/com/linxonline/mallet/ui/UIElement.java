@@ -256,8 +256,8 @@ public class UIElement implements IInputHandler, Connect.Connection
 	{
 		if( isDirty() )
 		{
-			refresh() ;
 			dirty = false ;
+			refresh() ;
 		}
 	}
 

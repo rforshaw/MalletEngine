@@ -19,20 +19,15 @@ public class GUIDrawEdge extends GUIDraw
 	}
 
 	@Override
-	public void updateGeometry( final Shape _geometry )
+	protected void updateGeometry( final Shape _geometry )
 	{
 		GUI.updateEdge( _geometry, getLength(), edge ) ;
 	}
 
-	private void updateLength( final Vector3 _length, final Vector3 _toUpdate )
+	@Override
+	protected void updateLength( final Vector3 _length, final Vector3 _toUpdate )
 	{
 		_toUpdate.setXYZ( _length ) ;
-	}
-
-	private void updateOffset( final Vector3 _offset, final Vector3 _toUpdate )
-	{
-		UI.align( drawAlignmentX, drawAlignmentY, _toUpdate, getLength(), getParent().getLength() ) ;
-		_toUpdate.add( _offset ) ;
 	}
 
 	public static class Meta extends GUIDraw.Meta

@@ -19,6 +19,8 @@ public class GUIScrollbar extends GUIComponent
 	private DrawUpdater updater ;
 	private GeometryBuffer geometry ;
 
+	private Connect.Slot<UIElement> layerSlot ;
+
 	public GUIScrollbar( final Texture _sheet, final UIElement.UV _uv, final UIList _parent )
 	{
 		super( UIFactory.createMeta( "GUISCROLLBAR" ), _parent ) ;
@@ -83,21 +85,6 @@ public class GUIScrollbar extends GUIComponent
 	}
 
 	@Override
-	public void layerUpdated( int _layer )
-	{
-		if( updater != null )
-		{
-			geometry.removeDraws( xBar, yBar ) ;
-		}
-
-		final Shape shape = ( Shape )xBar.getShape() ;
-
-		updater = GUI.getDrawUpdater( getWorld(), sheet, shape, _layer ) ;
-		geometry = updater.getBuffer( 0 ) ;
-		geometry.addDraws( xBar, yBar ) ;
-	}
-
-	@Override
 	public void refresh()
 	{
 		super.refresh() ;
@@ -132,6 +119,20 @@ public class GUIScrollbar extends GUIComponent
 	public Draw getYBar()
 	{
 		return yBar ;
+	}
+
+	private void updateLayer( final int _layer )
+	{
+		if( updater != null )
+		{
+			geometry.removeDraws( xBar, yBar ) ;
+		}
+
+		final Shape shape = ( Shape )xBar.getShape() ;
+
+		updater = GUI.getDrawUpdater( getWorld(), sheet, shape, _layer ) ;
+		geometry = updater.getBuffer( 0 ) ;
+		geometry.addDraws( xBar, yBar ) ;
 	}
 
 	private void updatePosition( final Vector3 _position )

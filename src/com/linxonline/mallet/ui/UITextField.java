@@ -14,11 +14,13 @@ public class UITextField extends UIElement
 	private final EventQueue<Boolean> DISPLAY_SYSTEM_KEYBOARD = Event.get( "DISPLAY_SYSTEM_KEYBOARD" ) ;
 	private final StringBuilder text = new StringBuilder() ;
 
+	private boolean editing = false ;
 	private int cursorIndex = 0 ;
 
 	public final static Connect.Signal cursorIndexChanged = new Connect.Signal() ;
 	public final static Connect.Signal textChanged = new Connect.Signal() ;
 	public final static Connect.Signal submitChanged = new Connect.Signal() ;
+	public final static Connect.Signal editChanged = new Connect.Signal() ;
 
 	public UITextField()
 	{
@@ -30,7 +32,22 @@ public class UITextField extends UIElement
 
 		UIElement.connect( this, elementDisengaged, ( final UITextField _this ) ->
 		{
+			if( editing != false )
+			{
+				editing = false ;
+				UIElement.signal( UITextField.this, editChanged ) ;
+			}
 			DISPLAY_SYSTEM_KEYBOARD.add( false ) ;
+		} ) ;
+
+		setMouseReleasedAction( ( final UIElement.Component _listener, final InputEvent _event ) ->
+		{
+			if( editing != true )
+			{
+				editing = true ;
+				UIElement.signal( UITextField.this, editChanged ) ;
+			}
+			return _listener.mouseReleased( _event ) ;
 		} ) ;
 
 		setKeyPressedAction( ( final UIElement.Component _listener, final InputEvent _event ) ->
@@ -75,6 +92,11 @@ public class UITextField extends UIElement
 	public final int getCursorIndex()
 	{
 		return cursorIndex ;
+	}
+
+	public boolean isEditing()
+	{
+		return editing ;
 	}
 
 	public final StringBuilder getText()

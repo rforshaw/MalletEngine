@@ -18,6 +18,8 @@ public class GUIText extends GUIComponent
 	private TextBuffer geometry ;
 	private final TextDraw drawText ;
 
+	private Connect.Slot<UIElement> layerSlot = ( UIElement _p ) -> updateLayer() ;
+
 	public GUIText( final Meta _meta, final UIElement _parent )
 	{
 		this( _meta, new StringBuilder(), _parent ) ;
@@ -38,7 +40,10 @@ public class GUIText extends GUIComponent
 
 		font = _meta.getFont() ;
 		colour = _meta.getColour( colour ) ;
+
 		constructDraws() ;
+
+		UIElement.connect( _parent, _parent.layerChanged, layerSlot ) ;
 	}
 
 	public void setLineType( final UI.Line _type )
@@ -105,21 +110,6 @@ public class GUIText extends GUIComponent
 	}
 
 	@Override
-	public void layerUpdated( final int _layer )
-	{
-		if( updater != null )
-		{
-			geometry.removeDraw( drawText ) ;
-			updater.forceUpdate() ;
-		}
-
-		updater = GUI.getTextUpdater( getWorld(), font, _layer ) ;
-
-		geometry = updater.getBuffer( 0 ) ;
-		geometry.addDraw( drawText ) ;
-	}
-
-	@Override
 	public void refresh()
 	{
 		super.refresh() ;
@@ -133,9 +123,30 @@ public class GUIText extends GUIComponent
 	@Override
 	public void shutdown()
 	{
+		final UIElement parent = getParent() ;
+		UIElement.disconnect( parent, parent.layerChanged, layerSlot ) ;
+
 		super.shutdown() ;
+
 		updater = null ;
 		geometry = null ;
+	}
+
+	protected void updateLayer()
+	{
+		if( !isVisible() )
+		{
+			return ;
+		}
+
+		final World world = getWorld() ;
+		if( world == null )
+		{
+			return ;
+		}
+
+		removeDraws() ;
+		addDraws( world ) ;
 	}
 
 	private void updateText()
