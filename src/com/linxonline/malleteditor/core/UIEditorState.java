@@ -50,19 +50,19 @@ public class UIEditorState extends GameState
 		final JUI jui = JUI.create( "base/ui/uieditor/main.jui" ) ;
 		{
 			final UIButton open = jui.get( "OpenButton", UIButton.class ) ;
-			UIButton.connect( open, open.released(), ( UIButton _open ) ->
+			UIButton.connect( open, open.released, ( UIButton _open ) ->
 			{
 				component.addElement( createOpenPanel( 20 ) ) ;
 			} ) ;
 
 			final UIButton save = jui.get( "SaveButton", UIButton.class ) ;
-			UIButton.connect( save, save.released(), ( UIButton _save ) ->
+			UIButton.connect( save, save.released, ( UIButton _save ) ->
 			{
 				component.addElement( createSavePanel( 20 ) ) ;
 			} ) ;
 
 			final UIButton exit = jui.get( "ExitButton", UIButton.class ) ;
-			UIButton.connect( exit, exit.released(), ( UIButton _exit ) ->
+			UIButton.connect( exit, exit.released, ( UIButton _exit ) ->
 			{
 				System.out.println( "Exit Project..." ) ;
 			} ) ;
@@ -399,7 +399,7 @@ public class UIEditorState extends GameState
 		final UITextField field = jui.get( "filepathField", UITextField.class ) ;
 
 		final UIButton open = jui.get( "actionButton", UIButton.class ) ;
-		UIButton.connect( open, open.released(), new Connect.Slot<UIButton>()
+		UIButton.connect( open, open.released, new Connect.Slot<UIButton>()
 		{
 			final List<UIElement> elements = MalletList.<UIElement>newList() ;
 
@@ -446,7 +446,7 @@ public class UIEditorState extends GameState
 		} ) ;
 
 		final UIButton cancel = jui.get( "cancelButton", UIButton.class ) ;
-		UIButton.connect( cancel, cancel.released(), new Connect.Slot<UIButton>()
+		UIButton.connect( cancel, cancel.released, new Connect.Slot<UIButton>()
 		{
 			final List<UIElement> elements = MalletList.<UIElement>newList() ;
 
@@ -469,7 +469,7 @@ public class UIEditorState extends GameState
 		final UITextField field = jui.get( "filepathField", UITextField.class ) ;
 
 		final UIButton open = jui.get( "actionButton", UIButton.class ) ;
-		UIButton.connect( open, open.released(), new Connect.Slot<UIButton>()
+		UIButton.connect( open, open.released, new Connect.Slot<UIButton>()
 		{
 			final List<UIElement> elements = MalletList.<UIElement>newList() ;
 
@@ -482,7 +482,7 @@ public class UIEditorState extends GameState
 		} ) ;
 
 		final UIButton cancel = jui.get( "cancelButton", UIButton.class ) ;
-		UIButton.connect( cancel, cancel.released(), new Connect.Slot<UIButton>()
+		UIButton.connect( cancel, cancel.released, new Connect.Slot<UIButton>()
 		{
 			final List<UIElement> elements = MalletList.<UIElement>newList() ;
 

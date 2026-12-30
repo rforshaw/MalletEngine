@@ -48,8 +48,8 @@ public class GUIPanelDraw extends GUIDraw
 		rollover = _meta.getRolloverUV( new UIElement.UV() ) ;
 		clicked  = _meta.getClickedUV( new UIElement.UV() ) ;
 
-		UIElement.connect( _parent, _parent.elementEngaged(),    engagedSlot ) ;
-		UIElement.connect( _parent, _parent.elementDisengaged(), disengagedSlot ) ;
+		UIElement.connect( _parent, _parent.elementEngaged,    engagedSlot ) ;
+		UIElement.connect( _parent, _parent.elementDisengaged, disengagedSlot ) ;
 	}
 
 	@Override
@@ -57,8 +57,8 @@ public class GUIPanelDraw extends GUIDraw
 	{
 		super.shutdown() ;
 		final UIElement parent = getParent() ;
-		UIElement.disconnect( parent, parent.elementEngaged(),    engagedSlot ) ;
-		UIElement.disconnect( parent, parent.elementDisengaged(), disengagedSlot ) ;
+		UIElement.disconnect( parent, parent.elementEngaged,    engagedSlot ) ;
+		UIElement.disconnect( parent, parent.elementDisengaged, disengagedSlot ) ;
 	}
 
 	@Override
@@ -103,8 +103,12 @@ public class GUIPanelDraw extends GUIDraw
 
 	public static class Meta extends GUIDraw.Meta
 	{
-		private final UIVariant rollover = new UIVariant( "ROLLOVER", new UIElement.UV( 0.0f, 0.0f, 1.0f, 1.0f ), new Connect.Signal() ) ;
-		private final UIVariant clicked = new UIVariant( "CLICKED",  new UIElement.UV( 0.0f, 0.0f, 1.0f, 1.0f ), new Connect.Signal() ) ;
+		public final static Connect.Signal neutralChanged = uvChanged ;
+		public final static Connect.Signal rolloverChanged = new Connect.Signal() ;
+		public final static Connect.Signal clickedChanged = new Connect.Signal() ;
+
+		private final UIVariant rollover = new UIVariant( "ROLLOVER", new UIElement.UV( 0.0f, 0.0f, 1.0f, 1.0f ), rolloverChanged ) ;
+		private final UIVariant clicked = new UIVariant( "CLICKED",  new UIElement.UV( 0.0f, 0.0f, 1.0f, 1.0f ), clickedChanged ) ;
 
 		public Meta()
 		{
@@ -191,21 +195,6 @@ public class GUIPanelDraw extends GUIDraw
 			_populate.min.setXY( temp.min ) ;
 			_populate.max.setXY( temp.max ) ;
 			return _populate ;
-		}
-
-		public final Connect.Signal neutralChanged()
-		{
-			return uvChanged() ;
-		}
-
-		public final Connect.Signal rolloverChanged()
-		{
-			return rollover.getSignal() ;
-		}
-
-		public final Connect.Signal clickedChanged()
-		{
-			return clicked.getSignal() ;
 		}
 	}
 }

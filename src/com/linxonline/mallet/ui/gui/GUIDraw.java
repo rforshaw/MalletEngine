@@ -223,12 +223,19 @@ public class GUIDraw extends GUIComponent
 
 	public static class Meta extends GUIComponent.Meta
 	{
-		private final UIVariant retainRatio = new UIVariant( "RETAIN_RATIO", false,                new Connect.Signal() ) ;
-		private final UIVariant xAlign      = new UIVariant( "ALIGNMENT_X",  UI.Alignment.LEFT,    new Connect.Signal() ) ;
-		private final UIVariant yAlign      = new UIVariant( "ALIGNMENT_Y",  UI.Alignment.LEFT,    new Connect.Signal() ) ;
-		private final UIVariant sheet       = new UIVariant( "TEXTURE",      "",                   new Connect.Signal() ) ;
-		private final UIVariant colour      = new UIVariant( "COLOUR",       Colour.white(), new Connect.Signal() ) ;
-		private final UIVariant uv          = new UIVariant( "UV",           new UIElement.UV( 0.0f, 0.0f, 1.0f, 1.0f ), new Connect.Signal() ) ;
+		public final static Connect.Signal retainRatioChanged = new Connect.Signal() ;
+		public final static Connect.Signal alignmentXChanged = new Connect.Signal() ;
+		public final static Connect.Signal alignmentYChanged = new Connect.Signal() ;
+		public final static Connect.Signal textureChanged = new Connect.Signal() ;
+		public final static Connect.Signal colourChanged = new Connect.Signal() ;
+		public final static Connect.Signal uvChanged = new Connect.Signal() ;
+
+		private final UIVariant retainRatio = new UIVariant( "RETAIN_RATIO", false, retainRatioChanged ) ;
+		private final UIVariant xAlign      = new UIVariant( "ALIGNMENT_X", UI.Alignment.LEFT, alignmentXChanged ) ;
+		private final UIVariant yAlign      = new UIVariant( "ALIGNMENT_Y", UI.Alignment.LEFT, alignmentYChanged ) ;
+		private final UIVariant sheet       = new UIVariant( "TEXTURE", "", textureChanged ) ;
+		private final UIVariant colour      = new UIVariant( "COLOUR", Colour.white(), colourChanged ) ;
+		private final UIVariant uv          = new UIVariant( "UV", new UIElement.UV( 0.0f, 0.0f, 1.0f, 1.0f ), uvChanged ) ;
 
 		public Meta()
 		{
@@ -345,36 +352,6 @@ public class GUIDraw extends GUIComponent
 			_populate.min.setXY( temp.min ) ;
 			_populate.max.setXY( temp.max ) ;
 			return _populate ;
-		}
-
-		public Connect.Signal retainRatioChanged()
-		{
-			return retainRatio.getSignal() ;
-		}
-
-		public Connect.Signal xAlignChanged()
-		{
-			return xAlign.getSignal() ;
-		}
-
-		public Connect.Signal yAlignChanged()
-		{
-			return yAlign.getSignal() ;
-		}
-
-		public Connect.Signal sheetChanged()
-		{
-			return sheet.getSignal() ;
-		}
-
-		public Connect.Signal colourChanged()
-		{
-			return colour.getSignal() ;
-		}
-
-		public Connect.Signal uvChanged()
-		{
-			return uv.getSignal() ;
 		}
 	}
 }

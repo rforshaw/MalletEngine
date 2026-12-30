@@ -64,7 +64,9 @@ public class UISpacer extends UIElement
 
 	public static class Meta extends UIElement.Meta
 	{
-		private final UIVariant axis = new UIVariant( "AXIS", Axis.ONLY_X, new Connect.Signal() ) ;
+		public final static Connect.Signal axisChanged = new Connect.Signal() ;
+
+		private final UIVariant axis = new UIVariant( "AXIS", Axis.ONLY_X, axisChanged ) ;
 
 		public Meta()
 		{
@@ -92,11 +94,6 @@ public class UISpacer extends UIElement
 		public final Axis getAxis()
 		{
 			return axis.toObject( Axis.class ) ;
-		}
-
-		public final Connect.Signal axisChanged()
-		{
-			return axis.getSignal() ;
 		}
 	}
 }

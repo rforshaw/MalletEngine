@@ -80,12 +80,12 @@ public abstract class GUIComponent extends UIElement.Component
 		length.setXYZ( _parent.getLength() ) ;
 		margin.setXYZ( _parent.getMargin() ) ;
 
-		UIElement.connect( _parent, _parent.elementShown(),    addDrawSlot() ) ;
-		UIElement.connect( _parent, _parent.elementHidden(),   removeDrawSlot() ) ;
-		UIElement.connect( _parent, _parent.positionChanged(), positionSlot() ) ;
-		UIElement.connect( _parent, _parent.offsetChanged(),   offsetSlot() ) ;
-		UIElement.connect( _parent, _parent.lengthChanged(),   lengthSlot() ) ;
-		UIElement.connect( _parent, _parent.marginChanged(),   marginSlot() ) ;
+		UIElement.connect( _parent, _parent.elementShown,    addDrawSlot() ) ;
+		UIElement.connect( _parent, _parent.elementHidden,   removeDrawSlot() ) ;
+		UIElement.connect( _parent, _parent.positionChanged, positionSlot() ) ;
+		UIElement.connect( _parent, _parent.offsetChanged,   offsetSlot() ) ;
+		UIElement.connect( _parent, _parent.lengthChanged,   lengthSlot() ) ;
+		UIElement.connect( _parent, _parent.marginChanged,   marginSlot() ) ;
 	}
 
 	/**
@@ -230,11 +230,11 @@ public abstract class GUIComponent extends UIElement.Component
 	public void shutdown()
 	{
 		final UIElement parent = getParent() ;
-		UIElement.disconnect( parent, parent.elementShown(),    addDrawSlot() ) ;
-		UIElement.disconnect( parent, parent.elementHidden(),   removeDrawSlot() ) ;
-		UIElement.disconnect( parent, parent.positionChanged(), positionSlot() ) ;
-		UIElement.disconnect( parent, parent.offsetChanged(),   offsetSlot() ) ;
-		UIElement.disconnect( parent, parent.lengthChanged(),   lengthSlot() ) ;
+		UIElement.disconnect( parent, parent.elementShown,    addDrawSlot() ) ;
+		UIElement.disconnect( parent, parent.elementHidden,   removeDrawSlot() ) ;
+		UIElement.disconnect( parent, parent.positionChanged, positionSlot() ) ;
+		UIElement.disconnect( parent, parent.offsetChanged,   offsetSlot() ) ;
+		UIElement.disconnect( parent, parent.lengthChanged,   lengthSlot() ) ;
 
 		removeDraws() ;
 

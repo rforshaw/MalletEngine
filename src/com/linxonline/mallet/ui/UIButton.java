@@ -14,8 +14,8 @@ import com.linxonline.mallet.input.* ;
 */
 public class UIButton extends UIElement
 {
-	private final Connect.Signal pressed = new Connect.Signal() ;
-	private final Connect.Signal released = new Connect.Signal() ;
+	public final static Connect.Signal pressed = new Connect.Signal() ;
+	public final static Connect.Signal released = new Connect.Signal() ;
 
 	public UIButton()
 	{
@@ -38,7 +38,7 @@ public class UIButton extends UIElement
 			public InputEvent.Action mouseReleased( final InputEvent _input )
 			{
 				final UIButton parent = ( UIButton )getParent() ;
-				UIElement.signal( parent, parent.released() ) ;
+				UIElement.signal( parent, parent.released ) ;
 				return InputEvent.Action.CONSUME ;
 			}
 
@@ -46,7 +46,7 @@ public class UIButton extends UIElement
 			public InputEvent.Action mousePressed( final InputEvent _input )
 			{
 				final UIButton parent = ( UIButton )getParent() ;
-				UIElement.signal( parent, parent.pressed() ) ;
+				UIElement.signal( parent, parent.pressed ) ;
 				return InputEvent.Action.CONSUME ;
 			}
 		} ;
@@ -72,16 +72,6 @@ public class UIButton extends UIElement
 		}
 
 		return InputEvent.Action.PROPAGATE ;
-	}
-
-	public final Connect.Signal pressed()
-	{
-		return pressed ;
-	}
-
-	public final Connect.Signal released()
-	{
-		return released ;
 	}
 
 	public static class Meta extends UIElement.Meta

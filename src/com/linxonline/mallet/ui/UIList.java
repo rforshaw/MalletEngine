@@ -27,9 +27,9 @@ public final class UIList extends UILayout
 	private final Vector3 absoluteLength = new Vector3() ;		// In pixels
 	private int dragDelay = 100 ;
 
-	private final Connect.Signal defaultElementSizeChanged = new Connect.Signal() ;
-	private final Connect.Signal scrollWidthChanged        = new Connect.Signal() ;
-	private final Connect.Signal dragDelayChanged          = new Connect.Signal() ;
+	public final static Connect.Signal defaultElementSizeChanged = new Connect.Signal() ;
+	public final static Connect.Signal scrollWidthChanged        = new Connect.Signal() ;
+	public final static Connect.Signal dragDelayChanged          = new Connect.Signal() ;
 
 	public UIList( final ILayout.Type _type )
 	{
@@ -46,7 +46,7 @@ public final class UIList extends UILayout
 								 length.x,   length.y ) ;
 		UIList.this.setListWorldAndCamera( frame.getWorld(), frame.getCamera() ) ;
 
-		UIElement.connect( this, elementShutdown(), ( final UIList _this ) ->
+		UIElement.connect( this, elementShutdown, ( final UIList _this ) ->
 		{
 			if( updater != null )
 			{
@@ -57,7 +57,7 @@ public final class UIList extends UILayout
 			frame.shutdown() ;
 		} ) ;
 
-		UIElement.connect( this, layerChanged(), ( final UIElement _this ) ->
+		UIElement.connect( this, layerChanged, ( final UIElement _this ) ->
 		{
 			if( updater != null )
 			{
@@ -81,7 +81,7 @@ public final class UIList extends UILayout
 			}
 		} ) ;
 
-		UIElement.connect( this, positionChanged(), ( final UIElement _this ) ->
+		UIElement.connect( this, positionChanged, ( final UIElement _this ) ->
 		{
 			if( updater != null )
 			{
@@ -91,7 +91,7 @@ public final class UIList extends UILayout
 			}
 		} ) ;
 
-		UIElement.connect( this, offsetChanged(), ( final UIElement _this ) ->
+		UIElement.connect( this, offsetChanged, ( final UIElement _this ) ->
 		{
 			if( updater != null )
 			{
@@ -101,7 +101,7 @@ public final class UIList extends UILayout
 			}
 		} ) ;
 
-		UIElement.connect( this, lengthChanged(), ( final UIElement _this ) ->
+		UIElement.connect( this, lengthChanged, ( final UIElement _this ) ->
 		{
 			if( updater != null )
 			{
@@ -153,7 +153,7 @@ public final class UIList extends UILayout
 		defaultItemSize.x = ( _x <= 0.0f ) ? ratio.toPixelX( 1.0f ) : ratio.toPixelX( _x ) ;
 		defaultItemSize.y = ( _y <= 0.0f ) ? ratio.toPixelX( 1.0f ) : ratio.toPixelY( _y ) ;
 		defaultItemSize.z = ( _z <= 0.0f ) ? ratio.toPixelX( 1.0f ) : ratio.toPixelZ( _z ) ;
-		UIElement.signal( this, defaultElementSizeChanged() ) ;
+		UIElement.signal( this, defaultElementSizeChanged ) ;
 	}
 
 	/**
@@ -165,7 +165,7 @@ public final class UIList extends UILayout
 		scrollWidth.x = ( _width <= 0.0f ) ? ratio.toPixelX( 1.0f ) : ratio.toPixelX( _width ) ;
 		scrollWidth.y = ( _width <= 0.0f ) ? ratio.toPixelX( 1.0f ) : ratio.toPixelY( _width ) ;
 		scrollWidth.z = ( _width <= 0.0f ) ? ratio.toPixelX( 1.0f ) : ratio.toPixelZ( _width ) ;
-		UIElement.signal( this, scrollWidthChanged() ) ;
+		UIElement.signal( this, scrollWidthChanged ) ;
 	}
 
 	/**
@@ -177,7 +177,7 @@ public final class UIList extends UILayout
 		if( dragDelay != _delay )
 		{
 			dragDelay = _delay ;
-			UIElement.signal( this, dragDelayChanged() ) ;
+			UIElement.signal( this, dragDelayChanged ) ;
 		}
 	}
 
@@ -623,21 +623,6 @@ public final class UIList extends UILayout
 		return frame.getCamera() ;
 	}
 
-	public final Connect.Signal defaultElementSizeChanged()
-	{
-		return defaultElementSizeChanged ;
-	}
-
-	public final Connect.Signal scrollWidthChanged()
-	{
-		return scrollWidthChanged ;
-	}
-
-	public final Connect.Signal dragDelayChanged()
-	{
-		return dragDelayChanged ;
-	}
-
 	public class ScrollSingleEngageComponent extends SingleEngageComponent
 	{
 		public ScrollSingleEngageComponent( final UILayout _parent )
@@ -689,7 +674,7 @@ public final class UIList extends UILayout
 		public ScrollInputComponent( final UIList _parent )
 		{
 			super( _parent ) ;
-			UIElement.connect( _parent, _parent.elementDisengaged(), disengagedSlot ) ;
+			UIElement.connect( _parent, _parent.elementDisengaged, disengagedSlot ) ;
 		}
 
 		@Override
@@ -697,7 +682,7 @@ public final class UIList extends UILayout
 		{
 			super.shutdown() ;
 			final UIList parent = getParentList() ;
-			UIElement.disconnect( parent, parent.elementDisengaged(), disengagedSlot ) ;
+			UIElement.disconnect( parent, parent.elementDisengaged, disengagedSlot ) ;
 		}
 
 		@Override

@@ -46,7 +46,7 @@ public class UILayout extends UIElement implements IChildren
 
 	private EngageComponent engageMode = null ;										// Selection/Focus mode
 
-	private final Connect.Signal typeChanged = new Connect.Signal() ;
+	public final static Connect.Signal typeChanged = new Connect.Signal() ;
 
 	public UILayout( final ILayout.Type _type )
 	{
@@ -64,12 +64,12 @@ public class UILayout extends UIElement implements IChildren
 			You will most likely want to engage a child element 
 			owned by the layout.
 		*/
-		UIElement.connect( this, elementEngaged(), ( final UILayout _this ) ->
+		UIElement.connect( this, elementEngaged, ( final UILayout _this ) ->
 		{
 			current = State.CHILD_ENGAGED ;
 		} ) ;
 
-		UIElement.connect( this, elementDisengaged(), ( final UILayout _this ) ->
+		UIElement.connect( this, elementDisengaged, ( final UILayout _this ) ->
 		{
 			_this.children.disengage() ;
 		} ) ;
@@ -81,22 +81,22 @@ public class UILayout extends UIElement implements IChildren
 			This also applies to the layouts children.
 			Causes the elements to be flagged as dirty.
 		*/
-		UIElement.connect( this, layerChanged(), ( final UILayout _this ) ->
+		UIElement.connect( this, layerChanged, ( final UILayout _this ) ->
 		{
 			_this.children.setLayer( getLayer() ) ;
 		} ) ;
 
-		UIElement.connect( this, elementShown(), ( final UILayout _this ) ->
+		UIElement.connect( this, elementShown, ( final UILayout _this ) ->
 		{
 			_this.children.setVisible( true ) ;
 		} ) ;
 
-		UIElement.connect( this, elementHidden(), ( final UILayout _this ) ->
+		UIElement.connect( this, elementHidden, ( final UILayout _this ) ->
 		{
 			_this.children.setVisible( false ) ;
 		} ) ;
 
-		UIElement.connect( this, elementDestroyed(), ( final UILayout _this ) ->
+		UIElement.connect( this, elementDestroyed, ( final UILayout _this ) ->
 		{
 			children.destroy() ;
 		} ) ;
@@ -108,7 +108,7 @@ public class UILayout extends UIElement implements IChildren
 			Will also call shutdown on all children. Call clear 
 			if you wish to also remove all children from layout.
 		*/
-		UIElement.connect( this, elementShutdown(), ( final UILayout _this ) ->
+		UIElement.connect( this, elementShutdown, ( final UILayout _this ) ->
 		{
 			children.shutdown() ;
 		} ) ;
@@ -120,7 +120,7 @@ public class UILayout extends UIElement implements IChildren
 			any resources attached.
 			Remove any events that may be in the event stream.
 		*/
-		UIElement.connect( this, elementClear(), ( final UILayout _this ) ->
+		UIElement.connect( this, elementClear, ( final UILayout _this ) ->
 		{
 			children.clear() ;
 		} ) ;
@@ -131,7 +131,7 @@ public class UILayout extends UIElement implements IChildren
 
 			Call reset on all children.
 		*/
-		UIElement.connect( this, elementReset(), ( final UILayout _this ) ->
+		UIElement.connect( this, elementReset, ( final UILayout _this ) ->
 		{
 			children.reset() ;
 		} ) ;
@@ -261,7 +261,7 @@ public class UILayout extends UIElement implements IChildren
 				case FORM       : updater = getFormUpdater() ;       break ;
 				default         : updater = getHorizontalUpdater() ; break ;
 			}
-			UILayout.signal( this, typeChanged() ) ;
+			UILayout.signal( this, typeChanged ) ;
 		}
 	}
 
@@ -310,16 +310,6 @@ public class UILayout extends UIElement implements IChildren
 	public final ILayout.Type getType()
 	{
 		return type ;
-	}
-
-	/**
-		Called when the type of the layout 
-		has been changed using setType().
-		This defines how child elements are laid out.
-	*/
-	public final Connect.Signal typeChanged()
-	{
-		return typeChanged ;
 	}
 
 	/**
@@ -748,7 +738,7 @@ public class UILayout extends UIElement implements IChildren
 		public SingleEngageComponent( final UILayout _parent )
 		{
 			super( _parent ) ;
-			UIElement.connect( _parent, _parent.elementDisengaged(), ( final UILayout _layout ) ->
+			UIElement.connect( _parent, _parent.elementDisengaged, ( final UILayout _layout ) ->
 			{
 				// If the layout has been disengaged then it is 
 				// safe to say that all children of the layout 
@@ -894,7 +884,9 @@ public class UILayout extends UIElement implements IChildren
 
 	public static class Meta extends UIElement.Meta
 	{
-		private final UIVariant type = new UIVariant( "LAYOUT", ILayout.Type.VERTICAL, new Connect.Signal() ) ;
+		public final static Connect.Signal typeChanged = new Connect.Signal() ;
+
+		private final UIVariant type = new UIVariant( "LAYOUT", ILayout.Type.VERTICAL, typeChanged ) ;
 
 		public Meta()
 		{
@@ -928,11 +920,6 @@ public class UILayout extends UIElement implements IChildren
 		public final ILayout.Type getType()
 		{
 			return type.toObject( ILayout.Type.class ) ;
-		}
-
-		public final Connect.Signal typeChanged()
-		{
-			return type.getSignal() ;
 		}
 	}
 }

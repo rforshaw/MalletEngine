@@ -36,8 +36,8 @@ public class GUIPanelEdge extends GUIDrawEdge
 		clicked  = _meta.getClickedColour( new Colour() ) ;
 		setColour( neutral ) ;
 
-		UIElement.connect( _parent, _parent.elementEngaged(), engagedSlot ) ;
-		UIElement.connect( _parent, _parent.elementDisengaged(), disengagedSlot ) ;
+		UIElement.connect( _parent, _parent.elementEngaged, engagedSlot ) ;
+		UIElement.connect( _parent, _parent.elementDisengaged, disengagedSlot ) ;
 	}
 
 	@Override
@@ -45,8 +45,8 @@ public class GUIPanelEdge extends GUIDrawEdge
 	{
 		super.shutdown() ;
 		final UIElement parent = getParent() ;
-		UIElement.disconnect( parent, parent.elementEngaged(),    engagedSlot ) ;
-		UIElement.disconnect( parent, parent.elementDisengaged(), disengagedSlot ) ;
+		UIElement.disconnect( parent, parent.elementEngaged,    engagedSlot ) ;
+		UIElement.disconnect( parent, parent.elementDisengaged, disengagedSlot ) ;
 	}
 
 	@Override
@@ -79,8 +79,12 @@ public class GUIPanelEdge extends GUIDrawEdge
 
 	public static class Meta extends GUIDrawEdge.Meta
 	{
-		private final UIVariant rollover = new UIVariant( "ROLLOVER", Colour.white(), new Connect.Signal() ) ;
-		private final UIVariant clicked  = new UIVariant( "CLICKED",  Colour.white(), new Connect.Signal() ) ;
+		public final static Connect.Signal neutralChanged = uvChanged ;
+		public final static Connect.Signal rolloverChanged = new Connect.Signal() ;
+		public final static Connect.Signal clickedChanged = new Connect.Signal() ;
+
+		private final UIVariant rollover = new UIVariant( "ROLLOVER", Colour.white(), rolloverChanged ) ;
+		private final UIVariant clicked  = new UIVariant( "CLICKED",  Colour.white(), clickedChanged ) ;
 
 		public Meta()
 		{
@@ -141,21 +145,6 @@ public class GUIPanelEdge extends GUIDrawEdge
 			final Colour col = clicked.toObject( Colour.class ) ;
 			_populate.changeColour( col.toInt() ) ;
 			return _populate ;
-		}
-
-		public final Connect.Signal neutralChanged()
-		{
-			return uvChanged() ;
-		}
-
-		public final Connect.Signal rolloverChanged()
-		{
-			return rollover.getSignal() ;
-		}
-		
-		public final Connect.Signal clickedChanged()
-		{
-			return clicked.getSignal() ;
 		}
 	}
 }

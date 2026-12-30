@@ -44,12 +44,12 @@ public class UIAbstractView extends UIElement
 			You will most likely want to engage a child element 
 			owned by the layout.
 		*/
-		UIElement.connect( this, elementEngaged(), ( final UIAbstractView _this ) ->
+		UIElement.connect( this, elementEngaged, ( final UIAbstractView _this ) ->
 		{
 			_this.list.engage() ;
 		} ) ;
 
-		UIElement.connect( this, elementDisengaged(), ( final UIAbstractView _this ) ->
+		UIElement.connect( this, elementDisengaged, ( final UIAbstractView _this ) ->
 		{
 			_this.list.disengage() ;
 		} ) ;
@@ -61,17 +61,17 @@ public class UIAbstractView extends UIElement
 			This also applies to the layouts children.
 			Causes the elements to be flagged as dirty.
 		*/
-		UIElement.connect( this, layerChanged(), ( final UIAbstractView _this ) ->
+		UIElement.connect( this, layerChanged, ( final UIAbstractView _this ) ->
 		{
 			_this.list.setLayer( getLayer() + 1 ) ;
 		} ) ;
 
-		UIElement.connect( this, elementShown(), ( final UIAbstractView _this ) ->
+		UIElement.connect( this, elementShown, ( final UIAbstractView _this ) ->
 		{
 			_this.list.setVisible( true ) ;
 		} ) ;
 
-		UIElement.connect( this, elementHidden(), ( final UIAbstractView _this ) ->
+		UIElement.connect( this, elementHidden, ( final UIAbstractView _this ) ->
 		{
 			_this.list.setVisible( false ) ;
 		} ) ;
@@ -83,7 +83,7 @@ public class UIAbstractView extends UIElement
 			Will also call shutdown on all children. Call clear 
 			if you wish to also remove all children from layout.
 		*/
-		UIElement.connect( this, elementShutdown(), ( final UIAbstractView _this ) ->
+		UIElement.connect( this, elementShutdown, ( final UIAbstractView _this ) ->
 		{
 			_this.list.shutdown() ;
 		} ) ;
@@ -95,7 +95,7 @@ public class UIAbstractView extends UIElement
 			any resources attached.
 			Remove any events that may be in the event stream.
 		*/
-		UIElement.connect( this, elementClear(), ( final UIAbstractView _this ) ->
+		UIElement.connect( this, elementClear, ( final UIAbstractView _this ) ->
 		{
 			_this.list.clear() ;
 		} ) ;
@@ -106,12 +106,12 @@ public class UIAbstractView extends UIElement
 
 			Call reset on all children.
 		*/
-		UIElement.connect( this, elementReset(), ( final UIAbstractView _this ) ->
+		UIElement.connect( this, elementReset, ( final UIAbstractView _this ) ->
 		{
 			_this.list.reset() ;
 		} ) ;
 
-		UIElement.connect( this, positionChanged(), new Connect.Slot<UIAbstractView>()
+		UIElement.connect( this, positionChanged, new Connect.Slot<UIAbstractView>()
 		{
 			private final Vector3 unit = new Vector3() ;
 
@@ -123,7 +123,7 @@ public class UIAbstractView extends UIElement
 			}
 		} ) ;
 
-		UIElement.connect( this, offsetChanged(), new Connect.Slot<UIAbstractView>()
+		UIElement.connect( this, offsetChanged, new Connect.Slot<UIAbstractView>()
 		{
 			private final Vector3 unit = new Vector3() ;
 
@@ -135,7 +135,7 @@ public class UIAbstractView extends UIElement
 			}
 		} ) ;
 
-		UIElement.connect( this, lengthChanged(), new Connect.Slot<UIAbstractView>()
+		UIElement.connect( this, lengthChanged, new Connect.Slot<UIAbstractView>()
 		{
 			private final Vector3 unit = new Vector3() ;
 
@@ -147,7 +147,7 @@ public class UIAbstractView extends UIElement
 			}
 		} ) ;
 
-		UIElement.connect( this, marginChanged(), new Connect.Slot<UIAbstractView>()
+		UIElement.connect( this, marginChanged, new Connect.Slot<UIAbstractView>()
 		{
 			private final Vector3 unit = new Vector3() ;
 
@@ -591,7 +591,7 @@ public class UIAbstractView extends UIElement
 
 			private UICheckbox hook( final UICheckbox _check, final UILayout _layout, final IAbstractModel _model, final UIModelIndex _index )
 			{
-				UIElement.connect( _check, _check.checkChanged(), new Connect.Slot<UICheckbox>()
+				UIElement.connect( _check, _check.checkChanged, new Connect.Slot<UICheckbox>()
 				{
 					@Override
 					public void slot( final UICheckbox _this )
@@ -605,7 +605,7 @@ public class UIAbstractView extends UIElement
 
 			private UITextField hook( final UITextField _field, final UILayout _layout, final IAbstractModel _model, final UIModelIndex _index )
 			{
-				UIElement.connect( _field, _field.elementDisengaged(), new Connect.Slot<UITextField>()
+				UIElement.connect( _field, _field.elementDisengaged, new Connect.Slot<UITextField>()
 				{
 					@Override
 					public void slot( final UITextField _this )

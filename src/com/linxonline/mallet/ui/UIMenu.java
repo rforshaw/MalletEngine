@@ -58,7 +58,9 @@ public class UIMenu extends UILayout
 
 	public static class Meta extends UILayout.Meta
 	{
-		private final UIVariant thickness = new UIVariant( "THICKNESS", 0.0f, new Connect.Signal() ) ;
+		public final static Connect.Signal thicknessChanged = new Connect.Signal() ;
+
+		private final UIVariant thickness = new UIVariant( "THICKNESS", 0.0f, thicknessChanged ) ;
 
 		public Meta()
 		{
@@ -89,11 +91,6 @@ public class UIMenu extends UILayout
 		{
 			return thickness.toFloat() ;
 		}
-
-		public final Connect.Signal thicknessChanged()
-		{
-			return thickness.getSignal() ;
-		}
 	}
 
 	/**
@@ -119,12 +116,12 @@ public class UIMenu extends UILayout
 			dropdown.setVisible( false ) ;
 			originalLayer = dropdown.getLayer() ;
 
-			UIElement.connect( this, layerChanged(), ( final Item _item ) ->
+			UIElement.connect( this, layerChanged, ( final Item _item ) ->
 			{
 				dropdown.setLayer( _item.getLayer() + originalLayer ) ;
 			} ) ;
 
-			UIElement.connect( this, elementEngaged(), new Connect.Slot<Item>()
+			UIElement.connect( this, elementEngaged, new Connect.Slot<Item>()
 			{
 				private final Vector3 position = new Vector3() ;
 				private final Vector3 length = new Vector3() ;
@@ -140,13 +137,13 @@ public class UIMenu extends UILayout
 				}
 			} ) ;
 
-			UIElement.connect( this, elementDisengaged(), ( final Item _item ) ->
+			UIElement.connect( this, elementDisengaged, ( final Item _item ) ->
 			{
 				dropdown.disengage() ;
 				dropdown.setVisible( false ) ;
 			} ) ;
 
-			UIElement.connect( this, released(), ( final Item _item ) ->
+			UIElement.connect( this, released, ( final Item _item ) ->
 			{
 				dropdown.setVisible( !dropdown.isVisible() ) ;
 				dropdown.setEngage( !dropdown.isEngaged() ) ;

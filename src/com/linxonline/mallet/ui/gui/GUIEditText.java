@@ -32,7 +32,7 @@ public class GUIEditText extends GUIText
 	public GUIEditText( final Meta _meta, final UITextField _parent )
 	{
 		super( _meta, _parent.getText(), _parent ) ;
-		UIElement.connect( _parent, _parent.elementDisengaged(), elementDisengagedSlot ) ;
+		UIElement.connect( _parent, _parent.elementDisengaged, elementDisengagedSlot ) ;
 
 		drawPlaceholder.getText().append( _meta.getPlaceholder() ) ;
 		onlyNumbers = _meta.isOnlyNumbers() ;
@@ -223,7 +223,7 @@ public class GUIEditText extends GUIText
 	public void shutdown()
 	{
 		final UITextField parent = getParent() ;
-		UITextField.disconnect( parent, parent.elementDisengaged(), elementDisengagedSlot ) ;
+		UITextField.disconnect( parent, parent.elementDisengaged, elementDisengagedSlot ) ;
 
 		super.shutdown() ;
 		cursorUpdater = null ;
@@ -509,7 +509,7 @@ public class GUIEditText extends GUIText
 			parent.setCursorIndex( index + size ) ;
 			parent.makeDirty() ;
 
-			UIElement.signal( parent, parent.textChanged() ) ;
+			UIElement.signal( parent, parent.textChanged ) ;
 			return true ;
 		}
 	}
@@ -543,7 +543,7 @@ public class GUIEditText extends GUIText
 			parent.setCursorIndex( index + 1 ) ;
 			parent.makeDirty() ;
 
-			UIElement.signal( parent, parent.textChanged() ) ;
+			UIElement.signal( parent, parent.textChanged ) ;
 			return true ;
 		}
 	}
@@ -562,7 +562,7 @@ public class GUIEditText extends GUIText
 			parent.setCursorIndex( index ) ;
 
 			parent.makeDirty() ;
-			UIElement.signal( parent, parent.textChanged() ) ;
+			UIElement.signal( parent, parent.textChanged ) ;
 			return true ;
 		}
 	}
@@ -583,7 +583,7 @@ public class GUIEditText extends GUIText
 			parent.setCursorIndex( i ) ;
 
 			parent.makeDirty() ;
-			UIElement.signal( parent, parent.textChanged() ) ;
+			UIElement.signal( parent, parent.textChanged ) ;
 
 			return true ;
 		}
@@ -620,15 +620,18 @@ public class GUIEditText extends GUIText
 			parent.setCursorIndex( index ) ;
 
 			parent.makeDirty() ;
-			UIElement.signal( parent, parent.textChanged() ) ;
+			UIElement.signal( parent, parent.textChanged ) ;
 			return true ;
 		}
 	}
 
 	public static class Meta extends GUIText.Meta
 	{
-		private final UIVariant placeholder = new UIVariant( "PLACEHOLDER", "", new Connect.Signal() ) ;
-		private final UIVariant onlyNumbers = new UIVariant( "ONLY_NUMBERS", false, new Connect.Signal() ) ;
+		public static final Connect.Signal placeholderChanged = new Connect.Signal() ;
+		public static final Connect.Signal onlyNumbersChanged = new Connect.Signal() ;
+
+		private final UIVariant placeholder = new UIVariant( "PLACEHOLDER", "", placeholderChanged ) ;
+		private final UIVariant onlyNumbers = new UIVariant( "ONLY_NUMBERS", false, onlyNumbersChanged ) ;
 
 		public Meta()
 		{
@@ -661,11 +664,6 @@ public class GUIEditText extends GUIText
 			return onlyNumbers.toBool() ;
 		}
 
-		public Connect.Signal onlyNumbersChanged()
-		{
-			return placeholder.getSignal() ;
-		}
-
 		public void setPlaceholder( final String _text )
 		{
 			if( _text != null && placeholder.toString().equals( _text ) == false )
@@ -678,11 +676,6 @@ public class GUIEditText extends GUIText
 		public String getPlaceholder()
 		{
 			return placeholder.toString() ;
-		}
-
-		public Connect.Signal placeholderChanged()
-		{
-			return placeholder.getSignal() ;
 		}
 	}
 }

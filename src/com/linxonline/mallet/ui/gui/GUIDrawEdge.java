@@ -37,7 +37,9 @@ public class GUIDrawEdge extends GUIDraw
 
 	public static class Meta extends GUIDraw.Meta
 	{
-		private final UIVariant edge = new UIVariant( "EDGE", 1.0f, new Connect.Signal() ) ;
+		public final static Connect.Signal edgeChanged = new Connect.Signal() ;
+
+		private final UIVariant edge = new UIVariant( "EDGE", 1.0f, edgeChanged ) ;
 
 		public Meta()
 		{
@@ -67,11 +69,6 @@ public class GUIDrawEdge extends GUIDraw
 		public float getEdge()
 		{
 			return edge.toFloat() ;
-		}
-
-		public final Connect.Signal edgeChanged()
-		{
-			return edge.getSignal() ;
 		}
 	}
 }

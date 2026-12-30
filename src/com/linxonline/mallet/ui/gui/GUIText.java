@@ -219,14 +219,23 @@ public class GUIText extends GUIComponent
 
 	public static class Meta extends GUIComponent.Meta
 	{
-		private final UIVariant xAlign = new UIVariant( "ALIGNMENT_X",  UI.Alignment.CENTRE,    new Connect.Signal() ) ;
-		private final UIVariant yAlign = new UIVariant( "ALIGNMENT_Y",  UI.Alignment.CENTRE,    new Connect.Signal() ) ;
+		public final static Connect.Signal alignmentXChanged = new Connect.Signal() ;
+		public final static Connect.Signal alignmentYChanged = new Connect.Signal() ;
 
-		private final UIVariant lineType = new UIVariant( "LINE_TYPE", UI.Line.SINGLE, new Connect.Signal() ) ;
+		public final static Connect.Signal lineTypeChanged = new Connect.Signal() ;
 
-		private final UIVariant text   = new UIVariant( "TEXT",   "",                        new Connect.Signal() ) ;
-		private final UIVariant colour = new UIVariant( "COLOUR", Colour.white(),      new Connect.Signal() ) ;
-		private final UIVariant font   = new UIVariant( "FONT",   new Font( "Arial" ), new Connect.Signal() ) ;
+		public final static Connect.Signal textChanged = new Connect.Signal() ;
+		public final static Connect.Signal colourChanged = new Connect.Signal() ;
+		public final static Connect.Signal fontChanged = new Connect.Signal() ;
+
+		private final UIVariant xAlign = new UIVariant( "ALIGNMENT_X",  UI.Alignment.CENTRE, alignmentXChanged ) ;
+		private final UIVariant yAlign = new UIVariant( "ALIGNMENT_Y",  UI.Alignment.CENTRE, alignmentYChanged ) ;
+
+		private final UIVariant lineType = new UIVariant( "LINE_TYPE", UI.Line.SINGLE, lineTypeChanged ) ;
+
+		private final UIVariant text   = new UIVariant( "TEXT",   "",                  textChanged ) ;
+		private final UIVariant colour = new UIVariant( "COLOUR", Colour.white(),      colourChanged ) ;
+		private final UIVariant font   = new UIVariant( "FONT",   new Font( "Arial" ), fontChanged ) ;
 
 		public Meta()
 		{
@@ -334,36 +343,6 @@ public class GUIText extends GUIComponent
 		public Font getFont()
 		{
 			return font.toObject( Font.class )  ;
-		}
-
-		public final Connect.Signal lineTypeChanged()
-		{
-			return lineType.getSignal() ;
-		}
-
-		public final Connect.Signal xAlignChanged()
-		{
-			return xAlign.getSignal() ;
-		}
-
-		public final Connect.Signal yAlignChanged()
-		{
-			return yAlign.getSignal() ;
-		}
-
-		public final Connect.Signal textChanged()
-		{
-			return text.getSignal() ;
-		}
-
-		public final Connect.Signal colourChanged()
-		{
-			return colour.getSignal() ;
-		}
-
-		public final Connect.Signal fontChanged()
-		{
-			return font.getSignal() ;
 		}
 	}
 }

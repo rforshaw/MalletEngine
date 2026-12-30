@@ -749,17 +749,17 @@ public final class GameTestLoader implements IGameLoader
 				final UIButton button2 = jUI.get( "TestButton2", UIButton.class ) ;
 				final UICheckbox checkbox = jUI.get( "TestCheckbox", UICheckbox.class ) ;
 
-				UIElement.connect( button1, button1.released(), ( final UIButton _box ) ->
+				UIElement.connect( button1, button1.released, ( final UIButton _box ) ->
 				{
 					button2.setVisible( !button2.isVisible() ) ;
 				} ) ;
 
-				UIElement.connect( button2, button2.released(), ( final UIButton _box ) ->
+				UIElement.connect( button2, button2.released, ( final UIButton _box ) ->
 				{
 					button1.setVisible( !button1.isVisible() ) ;
 				} ) ;
 
-				UIElement.connect( checkbox, checkbox.checkChanged(), ( final UICheckbox _box ) ->
+				UIElement.connect( checkbox, checkbox.checkChanged, ( final UICheckbox _box ) ->
 				{
 					button1.setVisible( !button1.isVisible() ) ;
 					button2.setVisible( !button2.isVisible() ) ;
@@ -1249,7 +1249,7 @@ public final class GameTestLoader implements IGameLoader
 			for( final GameState state : _system.getGameStates( new ArrayList<GameState>() ) )
 			{
 				final UIButton item = list.addElement( createButton( state.name ) ) ;
-				UIButton.connect( item, item.released(), ( UIButton _button ) ->
+				UIButton.connect( item, item.released, ( UIButton _button ) ->
 				{
 					_parent.destroy() ;
 					_switch.to( state.name ) ;

@@ -22,7 +22,7 @@ public class GUITick extends GUIDraw
 		super( _meta, _parent ) ;
 		setLayerOffset( 1 ) ;
 
-		UIElement.connect( _parent, _parent.checkChanged(), checkSlot ) ;
+		UIElement.connect( _parent, _parent.checkChanged, checkSlot ) ;
 	}
 
 	@Override
@@ -30,7 +30,7 @@ public class GUITick extends GUIDraw
 	{
 		super.shutdown() ;
 		final UICheckbox parent = getParentCheckbox() ;
-		UIElement.disconnect( parent, parent.checkChanged(), checkSlot ) ;
+		UIElement.disconnect( parent, parent.checkChanged, checkSlot ) ;
 	}
 
 	/**

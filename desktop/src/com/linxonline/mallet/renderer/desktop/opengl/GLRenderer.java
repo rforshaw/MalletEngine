@@ -56,7 +56,7 @@ public final class GLRenderer extends BasicRenderer implements GLEventListener
 		}
 	} ) ;
 
-	private final static GLProfile glProfile = GLProfile.get( GLProfile.GL3 ) ;
+	private final static GLProfile glProfile = GLProfile.get( GLProfile.GL4 ) ;
 
 	private final static GLTextureManager textures = new GLTextureManager() ;
 	private final static GLFontManager fontManager = new GLFontManager( glProfile, textures ) ;

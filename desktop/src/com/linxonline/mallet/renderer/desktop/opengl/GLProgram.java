@@ -236,16 +236,13 @@ public final class GLProgram extends ProgramManager.Program
 				MGL.glGetProgramResourceName​( program.id[0], MGL.GL_SHADER_STORAGE_BLOCK, i, ssbMaxNameLength, count, 2, ssbMaxName, 0 ) ;
 
 				final int ssbActualNameLength = count[2] ;
-				final byte[] ssbActualName = new byte[ssbActualNameLength] ;
-
-				// Copy the name into a buffer the correct size.
-				System.arraycopy( ssbMaxName, 0, ssbActualName, 0, ssbActualNameLength ) ;
+				final String ssbActualName = new String( ssbMaxName, 0, ssbActualNameLength, StandardCharsets.UTF_8 ) ;
 
 				// Grab the index of the resource
-				final int index = MGL.glGetProgramResourceIndex( program.id[0], MGL.GL_SHADER_STORAGE_BLOCK, ssbActualName, 0 ) ;
+				final int index = MGL.glGetProgramResourceIndex( program.id[0], MGL.GL_SHADER_STORAGE_BLOCK, ssbMaxName, 0 ) ;
 				if( index == MGL.GL_INVALID_INDEX )
 				{
-					System.out.println( "Invalid index for: " + program.inBuffers[i].toString() ) ;
+					Logger.println( "Invalid index for: " + ssbActualName, Logger.Verbosity.MAJOR ) ;
 					program.inBuffers[i] = null ;
 					continue ;
 				}
@@ -315,9 +312,9 @@ public final class GLProgram extends ProgramManager.Program
 		private final int binding ;
 		private final String name ;
 
-		public SSBuffer( final byte[] _bName, final int _index, final int _binding )
+		public SSBuffer( final String _name, final int _index, final int _binding )
 		{
-			name = new String( _bName, 0, _bName.length, StandardCharsets.UTF_8 ) ;
+			name = _name ;
 			index = _index ;
 			binding = _binding ;
 		}

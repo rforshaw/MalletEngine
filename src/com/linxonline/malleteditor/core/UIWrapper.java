@@ -23,7 +23,7 @@ public class UIWrapper extends UIElement
 		meta = _meta ;
 		createUIElement() ;
 
-		UIElement.connect( this, positionChanged(), new Connect.Slot<UIWrapper>()
+		UIElement.connect( this, positionChanged, new Connect.Slot<UIWrapper>()
 		{
 			private final Vector3 unit = new Vector3() ;
 		
@@ -35,7 +35,7 @@ public class UIWrapper extends UIElement
 			}
 		} ) ;
 
-		UIElement.connect( this, offsetChanged(), new Connect.Slot<UIWrapper>()
+		UIElement.connect( this, offsetChanged, new Connect.Slot<UIWrapper>()
 		{
 			private final Vector3 unit = new Vector3() ;
 		
@@ -47,7 +47,7 @@ public class UIWrapper extends UIElement
 			}
 		} ) ;
 
-		UIElement.connect( this, lengthChanged(), new Connect.Slot<UIWrapper>()
+		UIElement.connect( this, lengthChanged, new Connect.Slot<UIWrapper>()
 		{
 			private final Vector3 unit = new Vector3() ;
 
@@ -59,7 +59,7 @@ public class UIWrapper extends UIElement
 			}
 		} ) ;
 
-		UIElement.connect( this, layerChanged(), new Connect.Slot<UIWrapper>()
+		UIElement.connect( this, layerChanged, new Connect.Slot<UIWrapper>()
 		{
 			@Override
 			public void slot( final UIWrapper _parent )
@@ -68,7 +68,7 @@ public class UIWrapper extends UIElement
 			}
 		} ) ;
 
-		UIElement.connect( getElement(), maxLengthChanged(), new Connect.Slot<UIElement>()
+		UIElement.connect( getElement(), maxLengthChanged, new Connect.Slot<UIElement>()
 		{
 			private final Vector3 unit = new Vector3() ;
 		
@@ -80,7 +80,7 @@ public class UIWrapper extends UIElement
 			}
 		} ) ;
 
-		UIElement.connect( getElement(), minLengthChanged(), new Connect.Slot<UIElement>()
+		UIElement.connect( getElement(), minLengthChanged, new Connect.Slot<UIElement>()
 		{
 			private final Vector3 unit = new Vector3() ;
 		
@@ -121,7 +121,7 @@ public class UIWrapper extends UIElement
 			}
 		} ;
 
-		UIElement.connect( this, elementDisengaged(), new Connect.Slot<UIWrapper>()
+		UIElement.connect( this, elementDisengaged, new Connect.Slot<UIWrapper>()
 		{
 			@Override
 			public void slot( final UIWrapper _parent )
@@ -495,7 +495,7 @@ public class UIWrapper extends UIElement
 		public SingleEngageComponent( final UIWrapper _parent )
 		{
 			super( _parent ) ;
-			UIElement.connect( _parent, _parent.elementDisengaged(), new Connect.Slot<UIWrapper>()
+			UIElement.connect( _parent, _parent.elementDisengaged, new Connect.Slot<UIWrapper>()
 			{
 				@Override
 				public void slot( final UIWrapper _wrapper )

@@ -6,7 +6,7 @@ public class UICheckbox extends UIElement
 {
 	private boolean checked = false ;
 
-	private final Connect.Signal checkChanged = new Connect.Signal() ;
+	public final static Connect.Signal checkChanged = new Connect.Signal() ;
 
 	public UICheckbox()
 	{
@@ -56,7 +56,7 @@ public class UICheckbox extends UIElement
 		if( checked != _checked )
 		{
 			checked = _checked ;
-			UIElement.signal( this, checkChanged() ) ;
+			UIElement.signal( this, checkChanged ) ;
 			makeDirty() ;
 		}
 	}
@@ -64,11 +64,6 @@ public class UICheckbox extends UIElement
 	public final boolean isChecked()
 	{
 		return checked ;
-	}
-
-	public final Connect.Signal checkChanged()
-	{
-		return checkChanged ;
 	}
 
 	public static class Meta extends UIElement.Meta

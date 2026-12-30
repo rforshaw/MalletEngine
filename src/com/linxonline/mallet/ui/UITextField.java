@@ -16,19 +16,19 @@ public class UITextField extends UIElement
 
 	private int cursorIndex = 0 ;
 
-	private final Connect.Signal cursorIndexChanged = new Connect.Signal() ;
-	private final Connect.Signal textChanged = new Connect.Signal() ;
-	private final Connect.Signal submitChanged = new Connect.Signal() ;
+	public final static Connect.Signal cursorIndexChanged = new Connect.Signal() ;
+	public final static Connect.Signal textChanged = new Connect.Signal() ;
+	public final static Connect.Signal submitChanged = new Connect.Signal() ;
 
 	public UITextField()
 	{
 		super() ;
-		UIElement.connect( this, elementEngaged(), ( final UITextField _this ) ->
+		UIElement.connect( this, elementEngaged, ( final UITextField _this ) ->
 		{
 			DISPLAY_SYSTEM_KEYBOARD.add( true ) ;
 		} ) ;
 
-		UIElement.connect( this, elementDisengaged(), ( final UITextField _this ) ->
+		UIElement.connect( this, elementDisengaged, ( final UITextField _this ) ->
 		{
 			DISPLAY_SYSTEM_KEYBOARD.add( false ) ;
 		} ) ;
@@ -39,7 +39,7 @@ public class UITextField extends UIElement
 			{
 				case ENTER :
 				{
-					UIElement.signal( UITextField.this, submitChanged() ) ;
+					UIElement.signal( UITextField.this, submitChanged ) ;
 					return InputEvent.Action.CONSUME ;
 				}
 			}
@@ -68,7 +68,7 @@ public class UITextField extends UIElement
 		if( cursorIndex != _index )
 		{
 			cursorIndex = _index ;
-			UIElement.signal( this, cursorIndexChanged() ) ;
+			UIElement.signal( this, cursorIndexChanged ) ;
 		}
 	}
 
@@ -80,21 +80,6 @@ public class UITextField extends UIElement
 	public final StringBuilder getText()
 	{
 		return text ;
-	}
-
-	public final Connect.Signal cursorIndexChanged()
-	{
-		return cursorIndexChanged ;
-	}
-
-	public final Connect.Signal textChanged()
-	{
-		return textChanged ;
-	}
-
-	public final Connect.Signal submitChanged()
-	{
-		return submitChanged ;
 	}
 
 	public static class Meta extends UIElement.Meta

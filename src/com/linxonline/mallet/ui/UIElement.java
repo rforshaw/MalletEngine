@@ -62,23 +62,23 @@ public class UIElement implements IInputHandler, Connect.Connection
 	private final Vector3 length = new Vector3() ;		// In pixels
 	private final Vector3 margin ;						// In pixels
 
-	private final Connect.Signal positionChanged   = new Connect.Signal() ;
-	private final Connect.Signal offsetChanged     = new Connect.Signal() ;
-	private final Connect.Signal lengthChanged     = new Connect.Signal() ;
-	private final Connect.Signal minLengthChanged  = new Connect.Signal() ;
-	private final Connect.Signal maxLengthChanged  = new Connect.Signal() ;
-	private final Connect.Signal marginChanged     = new Connect.Signal() ;
-	private final Connect.Signal elementDestroyed  = new Connect.Signal() ;
-	private final Connect.Signal elementShown      = new Connect.Signal() ;
-	private final Connect.Signal elementHidden     = new Connect.Signal() ;
-	private final Connect.Signal layerChanged      = new Connect.Signal() ;
-	private final Connect.Signal elementEngaged    = new Connect.Signal() ;
-	private final Connect.Signal elementDisengaged = new Connect.Signal() ;
-	private final Connect.Signal elementEnabled    = new Connect.Signal() ;
-	private final Connect.Signal elementDisabled   = new Connect.Signal() ;
-	private final Connect.Signal elementShutdown   = new Connect.Signal() ;
-	private final Connect.Signal elementClear      = new Connect.Signal() ;
-	private final Connect.Signal elementReset      = new Connect.Signal() ;
+	public final static Connect.Signal positionChanged   = new Connect.Signal() ;
+	public final static Connect.Signal offsetChanged     = new Connect.Signal() ;
+	public final static Connect.Signal lengthChanged     = new Connect.Signal() ;
+	public final static Connect.Signal minLengthChanged  = new Connect.Signal() ;
+	public final static Connect.Signal maxLengthChanged  = new Connect.Signal() ;
+	public final static Connect.Signal marginChanged     = new Connect.Signal() ;
+	public final static Connect.Signal elementDestroyed  = new Connect.Signal() ;
+	public final static Connect.Signal elementShown      = new Connect.Signal() ;
+	public final static Connect.Signal elementHidden     = new Connect.Signal() ;
+	public final static Connect.Signal layerChanged      = new Connect.Signal() ;
+	public final static Connect.Signal elementEngaged    = new Connect.Signal() ;
+	public final static Connect.Signal elementDisengaged = new Connect.Signal() ;
+	public final static Connect.Signal elementEnabled    = new Connect.Signal() ;
+	public final static Connect.Signal elementDisabled   = new Connect.Signal() ;
+	public final static Connect.Signal elementShutdown   = new Connect.Signal() ;
+	public final static Connect.Signal elementClear      = new Connect.Signal() ;
+	public final static Connect.Signal elementReset      = new Connect.Signal() ;
 
 	private InputAction scrollAction        = DEFAULT_SCROLL_ACTION ;
 	private InputAction mouseMoveAction     = DEFAULT_MOUSE_MOVE_ACTION ;
@@ -184,7 +184,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 	public void destroy()
 	{
 		destroy = true ;
-		UIElement.signal( this, elementDestroyed() ) ;
+		UIElement.signal( this, elementDestroyed ) ;
 	}
 
 	/**
@@ -201,7 +201,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 		if( current == State.NEUTRAL )
 		{
 			current = State.ENGAGED ;
-			UIElement.signal( this, elementEngaged() ) ;
+			UIElement.signal( this, elementEngaged ) ;
 		}
 	}
 
@@ -213,7 +213,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 		if( current != State.NEUTRAL )
 		{
 			current = State.NEUTRAL ;
-			UIElement.signal( this, elementDisengaged() ) ;
+			UIElement.signal( this, elementDisengaged ) ;
 		}
 	}
 
@@ -413,7 +413,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 		if( visible != _visibility )
 		{
 			visible = _visibility ;
-			UIElement.signal( this, ( visible == true ) ? elementShown() : elementHidden() ) ;
+			UIElement.signal( this, ( visible == true ) ? elementShown : elementHidden ) ;
 			makeDirty() ;
 		}
 	}
@@ -428,7 +428,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 		if( disabled == true )
 		{
 			disabled = false ;
-			UIElement.signal( this, elementEnabled() ) ;
+			UIElement.signal( this, elementEnabled ) ;
 			makeDirty() ;
 		}
 	}
@@ -447,7 +447,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 		{
 			disabled = true ;
 			disengage() ;
-			UIElement.signal( this, elementDisabled() ) ;
+			UIElement.signal( this, elementDisabled ) ;
 			makeDirty() ;
 		}
 	}
@@ -464,7 +464,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 	{
 		if( UI.applyVec3Ceil( position, ratio.toPixelX( _x ), ratio.toPixelY( _y ), ratio.toPixelZ( _z ) ) == true )
 		{
-			UIElement.signal( this, positionChanged() ) ;
+			UIElement.signal( this, positionChanged ) ;
 			makeDirty() ;
 		}
 	}
@@ -481,7 +481,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 	{
 		if( UI.applyVec3Ceil( offset, ratio.toPixelX( _x ), ratio.toPixelY( _y ), ratio.toPixelZ( _z ) ) == true )
 		{
-			UIElement.signal( this, offsetChanged() ) ;
+			UIElement.signal( this, offsetChanged ) ;
 			makeDirty() ;
 		}
 	}
@@ -504,7 +504,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 		if( UI.applyVec3Ceil( minLength, _x, _y, _z ) == true )
 		{
 			makeDirty() ;
-			UIElement.signal( this, minLengthChanged() ) ;
+			UIElement.signal( this, minLengthChanged ) ;
 
 			// Ensure that length adheres to the new minimum length
 			setLength( ratio.toUnitX( length.x ),
@@ -531,7 +531,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 		if( UI.applyVec3Ceil( maxLength, _x, _y, _z ) == true )
 		{
 			makeDirty() ;
-			UIElement.signal( this, maxLengthChanged() ) ;
+			UIElement.signal( this, maxLengthChanged ) ;
 
 			// Ensure that length adheres to the new maximum length
 			setLength( ratio.toUnitX( length.x ),
@@ -576,7 +576,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 		if( UI.applyVec3Ceil( length, _x, _y, _z ) == true )
 		{
 			makeDirty() ;
-			UIElement.signal( this, lengthChanged() ) ;
+			UIElement.signal( this, lengthChanged ) ;
 		}
 	}
 
@@ -593,7 +593,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 	{
 		if( UI.applyVec3Ceil( margin, ratio.toPixelX( _x ), ratio.toPixelY( _y ), ratio.toPixelZ( _z ) ) == true )
 		{
-			UIElement.signal( this, marginChanged() ) ;
+			UIElement.signal( this, marginChanged ) ;
 			makeDirty() ;
 		}
 	}
@@ -609,7 +609,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 		if( layer != _layer )
 		{
 			layer = _layer ;
-			UIElement.signal( this, layerChanged() ) ;
+			UIElement.signal( this, layerChanged ) ;
 			makeDirty() ;
 		}
 	}
@@ -866,7 +866,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 	*/
 	public void shutdown()
 	{
-		UIElement.signal( this, elementShutdown() ) ;
+		UIElement.signal( this, elementShutdown ) ;
 		components.shutdown() ;
 		connect.disconnect( this ) ;
 	}
@@ -879,7 +879,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 	*/
 	public void clear()
 	{
-		UIElement.signal( this, elementClear() ) ;
+		UIElement.signal( this, elementClear ) ;
 		components.clear() ;
 		UIElement.disconnect( this ) ;
 	}
@@ -890,7 +890,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 	*/
 	public void reset()
 	{
-		UIElement.signal( this, elementReset() ) ;
+		UIElement.signal( this, elementReset ) ;
 		position.setXYZ( 0.0f, 0.0f, 0.0f ) ;
 		offset.setXYZ( 0.0f, 0.0f, 0.0f ) ;
 		length.setXYZ( 0.0f, 0.0f, 0.0f ) ;
@@ -914,150 +914,6 @@ public class UIElement implements IInputHandler, Connect.Connection
 	public final Connect getConnect()
 	{
 		return connect ;
-	}
-
-	/**
-		Called when the position of the element 
-		has been changed using setPosition().
-	*/
-	public final Connect.Signal positionChanged()
-	{
-		return positionChanged ;
-	}
-
-	/**
-		Called when the offset of the element 
-		has been changed using setOffset().
-	*/
-	public final Connect.Signal offsetChanged()
-	{
-		return offsetChanged ;
-	}
-
-	/**
-		Called when the length of the element 
-		has been changed using setLength().
-	*/
-	public final Connect.Signal lengthChanged()
-	{
-		return lengthChanged ;
-	}
-
-	public final Connect.Signal minLengthChanged()
-	{
-		return minLengthChanged ;
-	}
-
-	public final Connect.Signal maxLengthChanged()
-	{
-		return maxLengthChanged ;
-	}
-
-	/**
-		Called when the margin of the element 
-		has been changed using setMargin().
-	*/
-	public final Connect.Signal marginChanged()
-	{
-		return marginChanged ;
-	}
-
-	/**
-		Called when the element has been flagged 
-		for destruction and will be destroyed.
-	*/
-	public final Connect.Signal elementDestroyed()
-	{
-		return elementDestroyed ;
-	}
-
-	/**
-		Called when the element has been flagged 
-		to be visible to the user.
-	*/
-	public final Connect.Signal elementShown()
-	{
-		return elementShown ;
-	}
-
-	/**
-		Called when the element has been flagged 
-		to be invisible to the user.
-	*/
-	public final Connect.Signal elementHidden()
-	{
-		return elementHidden ;
-	}
-
-	/**
-		Called when the element has had its layer 
-		change to a different value.
-	*/
-	public final Connect.Signal layerChanged()
-	{
-		return layerChanged ;
-	}
-
-	/**
-		Called when the element is considered 
-		engaged with the user.
-	*/
-	public final Connect.Signal elementEngaged()
-	{
-		return elementEngaged ;
-	}
-
-	/**
-		Called when the element is considered 
-		not engaged with the user.
-	*/
-	public final Connect.Signal elementDisengaged()
-	{
-		return elementDisengaged ;
-	}
-
-	/**
-		Called when the element is considered usable 
-		by the user.
-		An element that is enabled can be engaged.
-	*/
-	public final Connect.Signal elementEnabled()
-	{
-		return elementEnabled ;
-	}
-
-	/**
-		Called when the element is considered not 
-		usable by the user.
-		An element that is disabled cannot be engaged.
-	*/
-	public final Connect.Signal elementDisabled()
-	{
-		return elementDisabled ;
-	}
-
-	/**
-		Called when the shutdown operation is initiated.
-	*/
-	public final Connect.Signal elementShutdown()
-	{
-		return elementShutdown ;
-	}
-
-	/**
-		Called when the clear operation is initiated.
-	*/
-	public final Connect.Signal elementClear()
-	{
-		return elementClear ;
-	}
-
-	/**
-		Called when the reset operation is initiated.
-	*/
-	public final Connect.Signal elementReset()
-	{
-		return elementReset ;
 	}
 
 	/**
@@ -1197,23 +1053,36 @@ public class UIElement implements IInputHandler, Connect.Connection
 
 	public static class Meta extends UIAbstractModel implements Connect.Connection
 	{
-		private final UIVariant name     = new UIVariant( "NAME",     "",    new Connect.Signal() ) ;
-		private final UIVariant layer    = new UIVariant( "LAYER",    0,     new Connect.Signal() ) ;
-		private final UIVariant visible  = new UIVariant( "VISIBLE",  true,  new Connect.Signal() ) ;
-		private final UIVariant disabled = new UIVariant( "DISABLED", false, new Connect.Signal() ) ;
+		public final static Connect.Signal nameChanged = new Connect.Signal() ;
+		public final static Connect.Signal layerChanged = new Connect.Signal() ;
+		public final static Connect.Signal visibleChanged = new Connect.Signal() ;
+		public final static Connect.Signal disabledChanged = new Connect.Signal() ;
 
-		private final UIVariant position = new UIVariant( "POSITION", new Vector3(), new Connect.Signal() ) ;
-		private final UIVariant offset   = new UIVariant( "OFFSET",   new Vector3(), new Connect.Signal() ) ;
-		private final UIVariant margin   = new UIVariant( "MARGIN",   new Vector3(), new Connect.Signal() ) ;
+		public final static Connect.Signal positionChanged = new Connect.Signal() ;
+		public final static Connect.Signal offsetChanged = new Connect.Signal() ;
+		public final static Connect.Signal marginChanged = new Connect.Signal() ;
 
-		private final UIVariant length        = new UIVariant( "LENGTH",     new Vector3(), new Connect.Signal() ) ;
-		private final UIVariant minimumLength = new UIVariant( "MIN_LENGTH", new Vector3(), new Connect.Signal() ) ;
-		private final UIVariant maximumLength = new UIVariant( "MAX_LENGTH", new Vector3(), new Connect.Signal() ) ;
+		public final static Connect.Signal lengthChanged = new Connect.Signal() ;
+		public final static Connect.Signal minimumChanged = new Connect.Signal() ;
+		public final static Connect.Signal maximumChanged = new Connect.Signal() ;
+
+		public final static Connect.Signal listenerAdded = new Connect.Signal() ;
+		public final static Connect.Signal listenerRemoved = new Connect.Signal() ;
+
+		private final UIVariant name     = new UIVariant( "NAME",     "",    nameChanged ) ;
+		private final UIVariant layer    = new UIVariant( "LAYER",    0,     layerChanged ) ;
+		private final UIVariant visible  = new UIVariant( "VISIBLE",  true,  visibleChanged ) ;
+		private final UIVariant disabled = new UIVariant( "DISABLED", false, disabledChanged ) ;
+
+		private final UIVariant position = new UIVariant( "POSITION", new Vector3(), positionChanged ) ;
+		private final UIVariant offset   = new UIVariant( "OFFSET",   new Vector3(), offsetChanged ) ;
+		private final UIVariant margin   = new UIVariant( "MARGIN",   new Vector3(), marginChanged ) ;
+
+		private final UIVariant length        = new UIVariant( "LENGTH",     new Vector3(), lengthChanged ) ;
+		private final UIVariant minimumLength = new UIVariant( "MIN_LENGTH", new Vector3(), minimumChanged ) ;
+		private final UIVariant maximumLength = new UIVariant( "MAX_LENGTH", new Vector3(), maximumChanged ) ;
 
 		private final List<UIElement.MetaComponent> components = MalletList.<UIElement.MetaComponent>newList() ;
-
-		private final Connect.Signal listenerAdded = new Connect.Signal() ;
-		private final Connect.Signal listenerRemoved = new Connect.Signal() ;
 
 		public Meta()
 		{
@@ -1426,7 +1295,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 			if( _meta != null && components.contains( _meta ) == false )
 			{
 				components.add( _meta ) ;
-				UIElement.signal( this, listenerAdded() ) ;
+				UIElement.signal( this, listenerAdded ) ;
 			}
 			return _meta ;
 		}
@@ -1437,7 +1306,7 @@ public class UIElement implements IInputHandler, Connect.Connection
 			{
 				if( components.remove( _meta ) == true )
 				{
-					UIElement.signal( this, listenerRemoved() ) ;
+					UIElement.signal( this, listenerRemoved ) ;
 					return _meta ;
 				}
 			}
@@ -1484,66 +1353,6 @@ public class UIElement implements IInputHandler, Connect.Connection
 		public final Connect getConnect()
 		{
 			return UIElement.connect ;
-		}
-
-		public final Connect.Signal nameChanged()
-		{
-			return name.getSignal() ;
-		}
-
-		public final Connect.Signal layerChanged()
-		{
-			return layer.getSignal() ;
-		}
-
-		public final Connect.Signal disableChanged()
-		{
-			return disabled.getSignal() ;
-		}
-
-		public final Connect.Signal visibleChanged()
-		{
-			return visible.getSignal() ;
-		}
-
-		public final Connect.Signal positionChanged()
-		{
-			return position.getSignal() ;
-		}
-
-		public final Connect.Signal offsetChanged()
-		{
-			return offset.getSignal() ;
-		}
-
-		public final Connect.Signal marginChanged()
-		{
-			return margin.getSignal() ;
-		}
-
-		public final Connect.Signal lengthChanged()
-		{
-			return length.getSignal() ;
-		}
-
-		public final Connect.Signal minimumLengthChanged()
-		{
-			return minimumLength.getSignal() ;
-		}
-
-		public final Connect.Signal maximumLengthChanged()
-		{
-			return maximumLength.getSignal() ;
-		}
-		
-		public final Connect.Signal listenerAdded()
-		{
-			return listenerAdded ;
-		}
-
-		public final Connect.Signal listenerRemoved()
-		{
-			return listenerRemoved ;
 		}
 	}
 
@@ -1705,8 +1514,11 @@ public class UIElement implements IInputHandler, Connect.Connection
 	*/
 	public static abstract class MetaComponent extends UIAbstractModel implements Connect.Connection
 	{
-		private final UIVariant name  = new UIVariant( "NAME",  "", new Connect.Signal() ) ;
-		private final UIVariant group = new UIVariant( "GROUP", "", new Connect.Signal() ) ;
+		public final static Connect.Signal nameChanged = new Connect.Signal() ;
+		public final static Connect.Signal groupChanged = new Connect.Signal() ;
+	
+		private final UIVariant name  = new UIVariant( "NAME",  "", nameChanged ) ;
+		private final UIVariant group = new UIVariant( "GROUP", "", groupChanged ) ;
 
 		public MetaComponent()
 		{
@@ -1758,16 +1570,6 @@ public class UIElement implements IInputHandler, Connect.Connection
 		public final Connect getConnect()
 		{
 			return UIElement.connect ;
-		}
-
-		public Connect.Signal nameChanged()
-		{
-			return name.getSignal() ;
-		}
-
-		public Connect.Signal groupChanged()
-		{
-			return group.getSignal() ;
 		}
 
 		public abstract String getType() ;
